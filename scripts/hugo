@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Run the pinned official Hugo image against this repo, with no network,
+# the same way the production build does.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+image="ghcr.io/gohugoio/hugo:v0.170.1@sha256:4cc9f383086c0fba180efcf7132cf2f025969c462fedf5fcd2bf921915416797"
+exec docker run --rm --network none -u "$(id -u):$(id -g)" -v "$PWD:/src" -w /src "$image" "$@"

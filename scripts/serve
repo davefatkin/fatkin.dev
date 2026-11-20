@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Local preview at http://localhost:1313/ with drafts, using the pinned image.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+image="ghcr.io/gohugoio/hugo:v0.170.1@sha256:4cc9f383086c0fba180efcf7132cf2f025969c462fedf5fcd2bf921915416797"
+exec docker run --rm -it -p 1313:1313 -u "$(id -u):$(id -g)" -v "$PWD:/src" -w /src "$image" \
+  server --bind 0.0.0.0 --baseURL http://localhost:1313/ --buildDrafts "$@"
