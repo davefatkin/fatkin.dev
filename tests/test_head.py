@@ -58,7 +58,7 @@ class Head(unittest.TestCase):
         # The faces every page uses load with the HTML, not after the CSS,
         # so text does not reflow when they arrive.
         want = {f"/fonts/{n}.woff2" for n in ("bricolage-grotesque-600", "bricolage-grotesque-800",
-                                               "instrument-sans-400", "instrument-sans-600", "newsreader-400")}
+                                               "instrument-sans-400", "instrument-sans-500", "instrument-sans-600", "newsreader-400")}
         for url, d in html_pages(self.s):
             links = [l for l in d.find("head").find_all("link", rel="preload") if l.attrs.get("as") == "font"]
             self.assertEqual({l.attrs["href"] for l in links}, want, url)
