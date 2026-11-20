@@ -75,6 +75,13 @@ class AdminConfig(unittest.TestCase):
         for p in projects:
             self.assertLessEqual(fm_keys(p), PROJECT_KEYS | PRESERVED, p)
 
+    def test_published_entries_say_draft_false(self):
+        # Sveltia fills a missing field with its default when an existing entry
+        # is opened, and draft defaults to true, so a published entry without
+        # an explicit draft: false would be unpublished by its next save.
+        for p in sorted(REPO.glob("content/posts/*/index.md")) + sorted(REPO.glob("content/projects/*/index.md")):
+            self.assertRegex(front_matter(p), r"(?m)^draft: (true|false)$", p)
+
     def test_collections_are_bundles(self):
         for name, folder in (("posts", "content/posts"), ("projects", "content/projects")):
             c = collection(name)

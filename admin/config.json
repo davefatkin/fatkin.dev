@@ -33,6 +33,9 @@
     "clean_accents": true,
     "lowercase": true
   },
+  "output": {
+    "omit_empty_optional_fields": true
+  },
   "collections": [
     {
       "name": "posts",
