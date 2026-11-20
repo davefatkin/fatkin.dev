@@ -27,6 +27,7 @@
   --fg-muted: var(--muted);
   --line: var(--rule);
   --accent: var(--pink-on-white);
+  --on-accent: var(--white);
   --heading: var(--teal);
   --bar-bg: var(--teal);
   --bar-fg: var(--paper);
@@ -45,6 +46,7 @@ html[data-theme="dark"] .surface-paper {
   --fg-muted: var(--paper-muted);
   --line: var(--rule-on-teal);
   --accent: var(--pink-on-teal);
+  --on-accent: var(--teal);
   --heading: var(--paper);
   --bar-bg: var(--teal-deep);
   --code-bg: var(--teal-deep);
@@ -60,6 +62,7 @@ html[data-theme="dark"] .surface-paper {
     --fg-muted: var(--paper-muted);
     --line: var(--rule-on-teal);
     --accent: var(--pink-on-teal);
+    --on-accent: var(--teal);
     --heading: var(--paper);
     --bar-bg: var(--teal-deep);
     --code-bg: var(--teal-deep);

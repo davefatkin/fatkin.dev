@@ -49,6 +49,20 @@ class Style(unittest.TestCase):
         for fg, bg in pairs:
             self.assertGreaterEqual(contrast(t[fg], t[bg]), 4.5, (fg, bg))
         self.assertGreaterEqual(contrast(mix(t["paper"], t["teal"], .7), t["teal"]), 4.5)
+        # Hover circles: icon colour on the accent it sits on.
+        for fg, bg in [("teal", "pink-on-teal"), ("white", "pink-on-white")]:
+            self.assertGreaterEqual(contrast(t[fg], t[bg]), 4.5, (fg, bg))
+
+    def test_icon_hover_circle(self):
+        css = built_css(build("full"))
+        for sel in (".theme-toggle:hover", ".elsewhere a:hover", ".theme-toggle:focus-visible", ".elsewhere a:focus-visible"):
+            self.assertIn(sel, css)
+        rule = css.split(".elsewhere a:focus-visible{", 1)[1].split("}", 1)[0]
+        self.assertIn("background:var(--accent)", rule)
+        self.assertIn("color:var(--on-accent)", rule)
+        tokens = (REPO / "assets/css/tokens.css").read_text()
+        self.assertEqual(tokens.count("--on-accent:"), 3)  # light, dark (toggle), dark (system)
+        self.assertIn("--on-accent:var(--teal)", css.split(".site-header{", 1)[1].split("}", 1)[0])
 
     def test_code_palette_contrast(self):
         css = (REPO / "assets/css/chroma.css").read_text().upper()

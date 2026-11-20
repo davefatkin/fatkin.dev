@@ -35,6 +35,7 @@ main:focus {
   font-family: var(--font-sans);
   font-size: 0.9375rem;
   --accent: var(--bar-accent);
+  --on-accent: var(--teal);
 }
 
 .header-inner {
@@ -246,4 +247,19 @@ html[data-theme="dark"] .theme-toggle [data-icon="sun"] {
 .to-top .icon {
   width: 16px;
   height: 16px;
+}
+
+/* Icon buttons in the header and footer: a pink circle on hover and focus. */
+.theme-toggle,
+.elsewhere a {
+  border-radius: 50%;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.theme-toggle:hover,
+.theme-toggle:focus-visible,
+.elsewhere a:hover,
+.elsewhere a:focus-visible {
+  background: var(--accent);
+  color: var(--on-accent);
 }
