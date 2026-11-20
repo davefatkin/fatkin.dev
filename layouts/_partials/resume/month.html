@@ -1,0 +1,7 @@
+{{- /* "2024-01" -> "January 2024"; "2024" -> "2024". */ -}}
+{{- $s := string . -}}
+{{- $out := $s -}}
+{{- if findRE `^\d{4}-\d{2}` $s -}}
+  {{- $out = (time.AsTime (printf "%s-01" (substr $s 0 7))).Format "January 2006" -}}
+{{- end -}}
+{{- return $out -}}

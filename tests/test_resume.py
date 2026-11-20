@@ -8,9 +8,70 @@ class Resume(unittest.TestCase):
         self.s = build("full")
         self.d = page(self.s, "/resume/")
 
-    def test_heading(self):
-        self.assertEqual(self.d.find("h1").text(), "Dave Fatkin")
+    def item(self, heading):
+        return next(a for a in self.d.find("main").find_all("article", class_="resume-item")
+                    if a.find("h3").text() == heading)
+
+    def lines(self, article):
+        return [(p.find("span", class_="item-sub").text() if p.find("span", class_="item-sub") else "",
+                 p.find("span", class_="item-date").text() if p.find("span", class_="item-date") else "")
+                for p in article.find_all("p", class_="item-line")]
+
+    def test_heading_and_contact(self):
+        self.assertEqual(self.d.find("h1").text(), "Fixture Person")
         self.assertIn("surface-paper", self.d.find("body").attrs["class"].split())
+        who = self.d.find("p", class_="who")
+        self.assertEqual(who.text(),
+                         "Engineering manager · Springfield, IL · fixture@example.org · example.org · github.com/fixture")
+        self.assertEqual(who.find("a", href="mailto:fixture@example.org").text(), "fixture@example.org")
+        self.assertEqual(who.find("a", href="https://github.com/fixture").text(), "github.com/fixture")
+
+    def test_section_order_and_titles(self):
+        titles = [s.find("h2").text() for s in self.d.find("main").find_all("section")]
+        self.assertEqual(titles, ["Summary", "Experience", "Projects", "Skills", "Education", "Awards"])
+        summary = self.d.find("main").find("section")
+        self.assertEqual(summary.find("p").text(), "Builds teams and tools.")
+
+    def test_hidden_things_skipped(self):
+        text = self.d.find("main").text()
+        self.assertNotIn("Secret Corp", text)
+        self.assertNotIn("French", text)
+
+    def test_experience_item(self):
+        acme = self.item("Acme")
+        self.assertEqual(acme.find("h3").find("a").attrs["href"], "https://acme.example.org")
+        self.assertEqual(acme.find("span", class_="item-location").text(), "Remote")
+        self.assertEqual(self.lines(acme), [("Engineering manager", "January 2024 to November 2026"),
+                                            ("Developer", "February 2019 to December 2023")])
+        self.assertEqual([li.text() for li in acme.find_all("li")], ["Did a thing.", "Earlier thing."])
+
+    def test_period_text_fallback(self):
+        self.assertEqual(self.lines(self.item("Beta")), [("Web programmer", "May 2013 to May 2014")])
+        main = (self.s / "resume/index.html").read_text().split("<main", 1)[1]
+        self.assertNotRegex(main, "[\u2013\u2014]")
+
+    def test_clean_html(self):
+        html = (self.s / "resume/index.html").read_text()
+        self.assertNotIn("data-resume", html)
+        self.assertNotIn("<p></p>", html)
+        self.assertIn("<li>Did a thing.</li>", html)
+
+    def test_education_without_dates(self):
+        lake = self.item("Lake College")
+        self.assertEqual(self.lines(lake), [("Associate of Arts", "")])
+        self.assertIsNone(lake.find("span", class_="item-date"))
+        self.assertIn("Member, honor society", lake.text())
+
+    def test_skills_keywords(self):
+        self.assertEqual(self.item("Languages").find("p", class_="keywords").text(), "Go, Python")
+
+    def test_unknown_section_uses_generic_fields(self):
+        award = self.item("Best fixture")
+        self.assertEqual(self.lines(award), [("Test Society", "")])
+        self.assertIn("For testing.", award.text())
+
+    def test_missing_json_fails(self):
+        self.assertIn("resume.json is missing", build_fails("bad-resume-json"))
 
     def test_download_row(self):
         g = self.d.find("div", role="group")

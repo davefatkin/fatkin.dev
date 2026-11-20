@@ -1,0 +1,50 @@
+{{- /*
+  One resume item in a common shape: heading, subheading, location, period,
+  url, html, keywords, roles. Known sections map their own fields; any other
+  section (no example in the export yet) falls back to common field names.
+  Usage: partial "resume/item.html" (dict "id" "experience" "item" $item)
+*/ -}}
+{{- $i := .item -}}
+{{- $id := .id -}}
+{{- $heading := "" -}}
+{{- $sub := "" -}}
+{{- if eq $id "experience" -}}
+  {{- $heading = $i.company -}}
+  {{- $sub = $i.position -}}
+{{- else if eq $id "education" -}}
+  {{- $heading = $i.school -}}
+  {{- $parts := slice -}}
+  {{- range slice $i.degree $i.area $i.grade -}}
+    {{- with . }}{{ $parts = $parts | append . }}{{ end -}}
+  {{- end -}}
+  {{- $sub = delimit $parts ", " -}}
+{{- else if in (slice "projects" "skills") $id -}}
+  {{- $heading = $i.name -}}
+  {{- if eq $id "skills" }}{{ $sub = $i.proficiency }}{{ end -}}
+{{- else -}}
+  {{- range slice "name" "title" "company" "school" "organization" "network" "issuer" "awarder" "publisher" -}}
+    {{- if not $heading }}{{ with index $i . }}{{ $heading = string . }}{{ end }}{{ end -}}
+  {{- end -}}
+  {{- range slice "position" "username" "issuer" "awarder" "publisher" "fluency" -}}
+    {{- if not $sub }}{{ with index $i . }}{{ if ne (string .) $heading }}{{ $sub = string . }}{{ end }}{{ end }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- $url := "" -}}
+{{- with $i.website -}}
+  {{- if reflect.IsMap . }}{{ $url = .url | default "" }}{{ end -}}
+{{- end -}}
+{{- if and (not $url) (reflect.IsMap $i) -}}
+  {{- with index $i "url" }}{{ if not (reflect.IsMap .) }}{{ $url = string . }}{{ end }}{{ end -}}
+{{- end -}}
+{{- $period := partial "resume/date-range.html" $i -}}
+{{- if not $period }}{{ with index $i "date" }}{{ $period = string . }}{{ end }}{{ end -}}
+{{- $html := partial "resume/clean-html.html" (or $i.description $i.summary "") -}}
+{{- $roles := slice -}}
+{{- range $i.roles -}}
+  {{- if not .hidden -}}
+    {{- $roles = $roles | append (dict "subheading" (.position | default "") "period" (partial "resume/date-range.html" .) "html" (partial "resume/clean-html.html" (.description | default ""))) -}}
+  {{- end -}}
+{{- end -}}
+{{- return dict
+  "heading" ($heading | default "") "subheading" ($sub | default "") "location" ($i.location | default "")
+  "period" $period "url" $url "html" $html "keywords" ($i.keywords | default slice) "roles" $roles -}}

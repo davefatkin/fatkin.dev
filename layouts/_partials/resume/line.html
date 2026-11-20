@@ -1,0 +1,7 @@
+{{- /* Position (or other subheading) with its dates; nothing when both are empty. */ -}}
+{{- if or .subheading .period }}
+<p class="item-line">
+  {{- with .subheading }}<span class="item-sub">{{ . }}</span>{{ end -}}
+  {{- with .period }}<span class="item-date">{{ . }}</span>{{ end -}}
+</p>
+{{- end -}}

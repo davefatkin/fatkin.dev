@@ -1,0 +1,20 @@
+{{- /*
+  Date range for a resume item or role, built from its structured dates:
+  "January 2024 to November 2026", "January 2024 to present", "January 2024".
+  Without a start date, the free text period is used with dashes turned into "to".
+*/ -}}
+{{- $out := "" -}}
+{{- $d := .dates -}}
+{{- if and $d $d.start -}}
+  {{- $out = partial "resume/month.html" $d.start -}}
+  {{- if $d.present -}}
+    {{- $out = printf "%s to present" $out -}}
+  {{- else if $d.end -}}
+    {{- $out = printf "%s to %s" $out (partial "resume/month.html" $d.end) -}}
+  {{- end -}}
+{{- else -}}
+  {{- with .period -}}
+    {{- $out = replaceRE `\s*[\x{2013}\x{2014}]\s*|\s+-\s+` " to " . -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

@@ -1,0 +1,77 @@
+{{- /*
+  The resume in one normalized shape, read from resume.json (a Reactive
+  Resume export) in the resume bundle. Every resume template reads this, never
+  the JSON. basics.phone is never read; hidden and empty sections are dropped.
+  Returns: dict name, headline, contact [{text, url}], sections [{id, title, html, items}].
+*/ -}}
+{{- $res := .Resources.Get "resume.json" -}}
+{{- if not $res -}}
+  {{- errorf "resume: resume.json is missing from %s" .File.Dir -}}
+{{- end -}}
+{{- $j := $res | transform.Unmarshal -}}
+{{- $b := $j.basics | default dict -}}
+
+{{- $contact := slice -}}
+{{- with $b.location }}{{ $contact = $contact | append (dict "text" . "url" "") }}{{ end -}}
+{{- with $b.email }}{{ $contact = $contact | append (dict "text" . "url" (printf "mailto:%s" .)) }}{{ end -}}
+{{- with $b.website -}}
+  {{- with .url -}}
+    {{- $label := $b.website.label | default (replaceRE `^https?://(www\.)?|/$` "" .) -}}
+    {{- $contact = $contact | append (dict "text" $label "url" .) -}}
+  {{- end -}}
+{{- end -}}
+{{- range $cf := $b.customFields -}}
+  {{- with $cf.text }}{{ $contact = $contact | append (dict "text" . "url" ($cf.link | default "")) }}{{ end -}}
+{{- end -}}
+
+{{- $titles := dict
+  "summary" "Summary" "profiles" "Profiles" "experience" "Experience" "education" "Education"
+  "projects" "Projects" "skills" "Skills" "languages" "Languages" "interests" "Interests"
+  "awards" "Awards" "certifications" "Certifications" "publications" "Publications"
+  "volunteer" "Volunteering" "references" "References" -}}
+{{- $order := slice -}}
+{{- with $j.metadata -}}{{- with .layout -}}
+  {{- range .pages -}}
+    {{- range .main }}{{ $order = $order | append . }}{{ end -}}
+    {{- range .sidebar }}{{ $order = $order | append . }}{{ end -}}
+  {{- end -}}
+{{- end -}}{{- end -}}
+{{- if not $order -}}
+  {{- $order = slice "summary" "experience" "projects" "skills" "education" "certifications" "awards" "publications" "volunteer" "languages" "interests" "references" "profiles" -}}
+{{- end -}}
+
+{{- $sections := slice -}}
+{{- range $id := $order -}}
+  {{- if eq $id "summary" -}}
+    {{- with $j.summary -}}
+      {{- $html := partial "resume/clean-html.html" (.content | default "") -}}
+      {{- if and (not .hidden) $html -}}
+        {{- $sections = $sections | append (dict "id" "summary" "title" (.title | default "Summary") "html" $html "items" (slice)) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- else -}}
+    {{- $sec := index $j.sections $id -}}
+    {{- if and $sec (not $sec.hidden) -}}
+      {{- $items := slice -}}
+      {{- range $sec.items -}}
+        {{- if not .hidden }}{{ $items = $items | append (partial "resume/item.html" (dict "id" $id "item" .)) }}{{ end -}}
+      {{- end -}}
+      {{- with $items -}}
+        {{- $title := $sec.title | default (index $titles $id) | default $id -}}
+        {{- $sections = $sections | append (dict "id" $id "title" $title "html" "" "items" .) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- range $n, $sec := $j.customSections -}}
+  {{- if and (reflect.IsMap $sec) (not $sec.hidden) -}}
+    {{- $id := $sec.id | default (printf "custom-%d" $n) -}}
+    {{- if not (in $order $id) -}}
+      {{- $items := slice -}}
+      {{- range $sec.items }}{{ if not .hidden }}{{ $items = $items | append (partial "resume/item.html" (dict "id" "custom" "item" .)) }}{{ end }}{{ end -}}
+      {{- with $items }}{{ $sections = $sections | append (dict "id" $id "title" ($sec.title | default "More") "html" "" "items" .) }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return dict "name" ($b.name | default site.Title) "headline" ($b.headline | default "") "contact" $contact "sections" $sections -}}

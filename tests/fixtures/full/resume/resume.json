@@ -1,1 +1,388 @@
-{"basics": {"name": "Fixture Person", "phone": "+1 555 0100"}}
+{
+  "picture": {
+    "hidden": false,
+    "fit": "cover",
+    "url": "",
+    "size": 80,
+    "rotation": 0,
+    "aspectRatio": 1,
+    "borderRadius": 0,
+    "borderColor": "rgba(0, 0, 0, 0.5)",
+    "borderWidth": 0,
+    "shadowColor": "rgba(0, 0, 0, 0.5)",
+    "shadowWidth": 0
+  },
+  "basics": {
+    "name": "Fixture Person",
+    "headline": "Engineering manager",
+    "email": "fixture@example.org",
+    "phone": "+1 555 0100",
+    "location": "Springfield, IL",
+    "website": {
+      "url": "https://example.org",
+      "label": ""
+    },
+    "customFields": [
+      {
+        "id": "cf1",
+        "icon": "github-logo",
+        "text": "github.com/fixture",
+        "link": "https://github.com/fixture"
+      }
+    ]
+  },
+  "summary": {
+    "title": "",
+    "icon": "",
+    "columns": 1,
+    "hidden": false,
+    "showHeading": true,
+    "keepTogether": false,
+    "startOnNewPage": false,
+    "content": "<p data-resume-whitespace=\"preserve\">Builds teams and tools.</p>"
+  },
+  "sections": {
+    "profiles": {
+      "title": "",
+      "icon": "",
+      "columns": 1,
+      "hidden": false,
+      "showHeading": true,
+      "keepTogether": false,
+      "startOnNewPage": false,
+      "items": []
+    },
+    "experience": {
+      "title": "",
+      "icon": "",
+      "columns": 1,
+      "hidden": false,
+      "showHeading": true,
+      "keepTogether": false,
+      "startOnNewPage": false,
+      "items": [
+        {
+          "id": "e1",
+          "hidden": false,
+          "company": "Acme",
+          "position": "Engineering manager",
+          "location": "Remote",
+          "period": "January 2024 – November 2026",
+          "dates": {
+            "start": "2024-01",
+            "end": "2026-11",
+            "present": false
+          },
+          "website": {
+            "url": "https://acme.example.org",
+            "label": "",
+            "inlineLink": false
+          },
+          "description": "<p>Lead.</p><ul><li><p>Did a thing.</p></li></ul><p></p>",
+          "roles": [
+            {
+              "id": "r1",
+              "position": "Developer",
+              "period": "February 2019 – December 2023",
+              "dates": {
+                "start": "2019-02",
+                "end": "2023-12",
+                "present": false
+              },
+              "description": "<ul><li><p data-resume-whitespace=\"preserve\">Earlier thing.</p></li></ul>"
+            }
+          ]
+        },
+        {
+          "id": "e2",
+          "hidden": true,
+          "company": "Secret Corp",
+          "position": "Spy",
+          "location": "Grand Rapids, MI",
+          "period": "June 2014 – January 2019",
+          "dates": {
+            "start": "2014-06",
+            "end": "2019-01",
+            "present": false
+          },
+          "website": {
+            "url": "https://eagile.com/",
+            "label": "",
+            "inlineLink": false
+          },
+          "description": "<p>Hidden.</p>",
+          "roles": []
+        },
+        {
+          "id": "e3",
+          "hidden": false,
+          "company": "Beta",
+          "position": "Web programmer",
+          "location": "St. Joseph, MI",
+          "period": "May 2013 – May 2014",
+          "dates": {
+            "start": null,
+            "end": null,
+            "present": false
+          },
+          "website": {
+            "url": "",
+            "label": "",
+            "inlineLink": false
+          },
+          "description": "<p>Front end work.</p>",
+          "roles": []
+        }
+      ]
+    },
+    "education": {
+      "title": "",
+      "icon": "",
+      "columns": 1,
+      "hidden": false,
+      "showHeading": true,
+      "keepTogether": false,
+      "startOnNewPage": false,
+      "items": [
+        {
+          "id": "019e8367-6a68-724a-8eb4-12e930a3e0f4",
+          "hidden": false,
+          "school": "Lake College",
+          "degree": "Associate of Arts",
+          "area": "",
+          "grade": "",
+          "location": "",
+          "period": "",
+          "dates": {
+            "start": null,
+            "end": null,
+            "present": false
+          },
+          "website": {
+            "url": "",
+            "label": "",
+            "inlineLink": false
+          },
+          "description": "<p>Member, honor society</p>"
+        }
+      ]
+    },
+    "projects": {
+      "title": "",
+      "icon": "",
+      "columns": 1,
+      "hidden": false,
+      "showHeading": true,
+      "keepTogether": false,
+      "startOnNewPage": false,
+      "items": [
+        {
+          "id": "p1",
+          "hidden": false,
+          "name": "Thing",
+          "period": "",
+          "dates": {
+            "start": null,
+            "end": null,
+            "present": false
+          },
+          "website": {
+            "url": "https://github.com/fixture/thing",
+            "label": "",
+            "inlineLink": false
+          },
+          "description": "<p>A small self-hosted tool that tracks things for people who like tracking things, built with a handful of boring and dependable parts so that it keeps running for years without anyone needing to look after it.</p>"
+        }
+      ]
+    },
+    "skills": {
+      "title": "",
+      "icon": "",
+      "columns": 1,
+      "hidden": false,
+      "showHeading": true,
+      "keepTogether": false,
+      "startOnNewPage": false,
+      "items": [
+        {
+          "id": "s1",
+          "hidden": false,
+          "icon": "dev-to-logo",
+          "iconColor": "",
+          "name": "Languages",
+          "proficiency": "",
+          "level": 0,
+          "keywords": [
+            "Go",
+            "Python"
+          ]
+        }
+      ],
+      "keywordLayout": "inline",
+      "layout": "default"
+    },
+    "languages": {
+      "title": "",
+      "icon": "",
+      "columns": 1,
+      "hidden": true,
+      "showHeading": true,
+      "keepTogether": false,
+      "startOnNewPage": false,
+      "items": [
+        {
+          "id": "l1",
+          "hidden": false,
+          "name": "French",
+          "fluency": "Fluent",
+          "level": 3
+        }
+      ]
+    },
+    "interests": {
+      "title": "",
+      "icon": "",
+      "columns": 1,
+      "hidden": false,
+      "showHeading": true,
+      "keepTogether": false,
+      "startOnNewPage": false,
+      "items": []
+    },
+    "awards": {
+      "title": "",
+      "icon": "",
+      "columns": 1,
+      "hidden": false,
+      "showHeading": true,
+      "keepTogether": false,
+      "startOnNewPage": false,
+      "items": [
+        {
+          "id": "a1",
+          "hidden": false,
+          "title": "Best fixture",
+          "awarder": "Test Society",
+          "date": "",
+          "website": {
+            "url": "",
+            "label": "",
+            "inlineLink": false
+          },
+          "description": "<p>For testing.</p>"
+        }
+      ]
+    },
+    "certifications": {
+      "title": "",
+      "icon": "",
+      "columns": 1,
+      "hidden": false,
+      "showHeading": true,
+      "keepTogether": false,
+      "startOnNewPage": false,
+      "items": []
+    },
+    "publications": {
+      "title": "",
+      "icon": "",
+      "columns": 1,
+      "hidden": false,
+      "showHeading": true,
+      "keepTogether": false,
+      "startOnNewPage": false,
+      "items": []
+    },
+    "volunteer": {
+      "title": "",
+      "icon": "",
+      "columns": 1,
+      "hidden": false,
+      "showHeading": true,
+      "keepTogether": false,
+      "startOnNewPage": false,
+      "items": []
+    },
+    "references": {
+      "title": "",
+      "icon": "",
+      "columns": 1,
+      "hidden": false,
+      "showHeading": true,
+      "keepTogether": false,
+      "startOnNewPage": false,
+      "items": []
+    }
+  },
+  "customSections": [],
+  "metadata": {
+    "template": "onyx",
+    "layout": {
+      "sidebarWidth": 35,
+      "pages": [
+        {
+          "fullWidth": false,
+          "main": [
+            "summary",
+            "experience",
+            "projects",
+            "skills",
+            "education",
+            "languages",
+            "awards"
+          ],
+          "sidebar": []
+        }
+      ]
+    },
+    "page": {
+      "gapX": 4,
+      "gapY": 6,
+      "marginX": 14,
+      "marginY": 12,
+      "format": "a4",
+      "locale": "en-US",
+      "dateFormat": "long",
+      "hideLinkUnderline": false,
+      "hideIcons": false,
+      "hideSectionIcons": true
+    },
+    "design": {
+      "level": {
+        "icon": "star",
+        "type": "circle"
+      },
+      "colors": {
+        "primary": "rgba(245, 73, 0, 1)",
+        "text": "rgba(0, 0, 0, 1)",
+        "background": "rgba(255, 255, 255, 1)"
+      }
+    },
+    "typography": {
+      "body": {
+        "fontFamily": "IBM Plex Sans",
+        "fontWeights": [
+          "400",
+          "600"
+        ],
+        "fontSize": 10,
+        "lineHeight": 1.4
+      },
+      "heading": {
+        "fontFamily": "IBM Plex Sans",
+        "fontWeights": [
+          "400",
+          "600"
+        ],
+        "fontSize": 14,
+        "lineHeight": 1.4
+      }
+    },
+    "notes": "",
+    "styleRules": [],
+    "web": {
+      "showCredit": true,
+      "css": ""
+    }
+  }
+}

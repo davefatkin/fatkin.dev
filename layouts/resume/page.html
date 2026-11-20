@@ -3,8 +3,21 @@
 {{- if not $pdf -}}
   {{- errorf "resume: dave-fatkin-resume.pdf is missing from %s" .File.Dir -}}
 {{- end -}}
+{{- $r := partial "resume/data.html" . -}}
 <article class="wrap reading resume">
-  <h1>{{ site.Title }}</h1>
+  <h1>{{ $r.name }}</h1>
+  {{- $who := slice -}}
+  {{- with $r.headline }}{{ $who = $who | append (htmlEscape .) }}{{ end -}}
+  {{- range $r.contact -}}
+    {{- if .url -}}
+      {{- $who = $who | append (printf `<a href="%s">%s</a>` (htmlEscape .url) (htmlEscape .text)) -}}
+    {{- else -}}
+      {{- $who = $who | append (htmlEscape .text) -}}
+    {{- end -}}
+  {{- end }}
+  {{- with $who }}
+  <p class="who">{{ delimit . " · " | safeHTML }}</p>
+  {{- end }}
   <div class="downloads" role="group" aria-label="Download resume">
     <span class="downloads-label" aria-hidden="true">Download</span>
     <a href="{{ $pdf.RelPermalink }}" download="dave-fatkin-resume.pdf">{{ partial "icon.html" (dict "name" "file-pdf") }}PDF</a>
@@ -18,6 +31,37 @@
   {{- with .Params.updated }}
   {{- $d := time.AsTime . }}
   <p class="updated">Updated <time datetime="{{ $d.Format "2006-01-02" }}">{{ $d.Format "January 2006" }}</time></p>
+  {{- end }}
+  {{- range $r.sections }}
+  <section class="resume-section" aria-labelledby="resume-{{ .id }}">
+    <h2 id="resume-{{ .id }}">{{ .title }}</h2>
+    {{- with .html }}
+    <div class="item-text">{{ safeHTML . }}</div>
+    {{- end }}
+    {{- range .items }}
+    <article class="resume-item">
+      <div class="item-head">
+        <h3>{{ with .url }}<a href="{{ . }}">{{ end }}{{ .heading }}{{ if .url }}</a>{{ end }}</h3>
+        {{- with .location }}
+        <span class="item-location">{{ . }}</span>
+        {{- end }}
+      </div>
+      {{- partial "resume/line.html" . }}
+      {{- with .html }}
+      <div class="item-text">{{ safeHTML . }}</div>
+      {{- end }}
+      {{- with .keywords }}
+      <p class="keywords">{{ delimit . ", " }}</p>
+      {{- end }}
+      {{- range .roles }}
+      {{- partial "resume/line.html" . }}
+      {{- with .html }}
+      <div class="item-text">{{ safeHTML . }}</div>
+      {{- end }}
+      {{- end }}
+    </article>
+    {{- end }}
+  </section>
   {{- end }}
 </article>
 {{ end }}

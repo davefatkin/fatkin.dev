@@ -1,0 +1,13 @@
+{{- /*
+  Tidy Reactive Resume's rich text: drop attributes (except href on links),
+  spans and empty paragraphs, unwrap <li><p>, and turn headings into bold
+  paragraphs so they cannot break the page's heading order.
+*/ -}}
+{{- $h := string . -}}
+{{- $h = replaceRE `<a\s[^>]*?href="([^"]*)"[^>]*>` `<a href="$1">` $h -}}
+{{- $h = replaceRE `<(p|ul|ol|li|strong|em|b|i|u|s|br|code|blockquote|h[1-6])\s[^>]*?>` `<$1>` $h -}}
+{{- $h = replaceRE `</?span[^>]*>` "" $h -}}
+{{- $h = replaceRE `(?s)<h[1-6]>(.*?)</h[1-6]>` `<p><strong>$1</strong></p>` $h -}}
+{{- $h = replaceRE `(?s)<li>\s*<p>(.*?)</p>\s*</li>` `<li>$1</li>` $h -}}
+{{- $h = replaceRE `<p>(\s|<br>)*</p>` "" $h -}}
+{{- return strings.TrimSpace $h -}}
