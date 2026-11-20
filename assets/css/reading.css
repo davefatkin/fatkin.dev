@@ -35,7 +35,7 @@
   display: block;
   width: auto;
   max-width: 100%;
-  max-height: min(75vh, 34rem);
+  max-height: min(60vh, 28rem);
   margin: 0 0 1.5rem;
   border-radius: 4px;
   background: var(--teal);
