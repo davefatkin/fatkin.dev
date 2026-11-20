@@ -1,5 +1,6 @@
 <footer class="site-footer">
-  <div class="wrap footer-inner">
+  <div class="wrap">
+  <div class="footer-inner">
     <span>fatkin.dev</span>
     <ul class="elsewhere" aria-label="Elsewhere" role="list">
       {{- with site.Params.social }}
@@ -8,5 +9,6 @@
       <li><a href="{{ .linkedin }}" aria-label="LinkedIn" rel="me">{{ partial "icon.html" (dict "name" "linkedin") }}</a></li>
       {{- end }}
     </ul>
+  </div>
   </div>
 </footer>
