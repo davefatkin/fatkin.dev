@@ -1,7 +1,7 @@
 import re
 import unittest
 
-from support import build, html_pages, page
+from support import REPO, build, html_pages, page
 
 
 def current(doc):
@@ -81,6 +81,19 @@ class Frame(unittest.TestCase):
         self.assertIn("html[data-theme=dark] .theme-toggle [data-icon=sun]{display:block}", css)
         self.assertRegex(css, r"@media ?\(prefers-color-scheme:dark\)\{html:not\(\[data-theme=light\]\) \.theme-toggle \[data-icon=moon\]\{display:none\}")
         self.assertNotIn("data-current", css)
+
+    def test_first_paint_has_the_page_background(self):
+        # Before the stylesheet applies, the browser would paint its own default
+        # canvas (near black in dark mode); an inline style sets the real one.
+        style = page(self.s, "/").find("head").find("style")
+        self.assertIsNotNone(style)
+        css = "".join(c for c in style.children if isinstance(c, str))
+        tokens = (REPO / "assets/css/tokens.css").read_text()
+        teal = re.search(r"--teal:\s*(#[0-9A-Fa-f]{6})", tokens).group(1)
+        white = re.search(r"--white:\s*(#[0-9A-Fa-f]{6})", tokens).group(1)
+        self.assertIn(f"html{{background:{white}}}", css)
+        self.assertIn(f"html[data-theme=dark]{{background:{teal}}}", css)
+        self.assertIn(f"@media(prefers-color-scheme:dark){{html:not([data-theme=light]){{background:{teal}}}}}", css)
 
     def test_inline_theme_script_small(self):
         head = page(self.s, "/").find("head")
