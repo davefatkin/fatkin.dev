@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Assemble the admin site: the pinned Sveltia CMS build plus admin/index.html
-and admin/config.json. The npm tarball must match the pinned sha512, or
+"""Assemble the admin site: the pinned Sveltia CMS build plus admin/index.html,
+admin/config.json and admin/cover-crop.js. The npm tarball must match the pinned sha512, or
 nothing is staged and the previous output is left as it was."""
 import argparse
 import base64
@@ -54,7 +54,7 @@ def main() -> None:
             fail("tarball has no package/dist/sveltia-cms.js")
         site = work / "site"
         shutil.copytree(dist, site)
-        for name in ("index.html", "config.json"):
+        for name in ("index.html", "config.json", "cover-crop.js"):
             shutil.copyfile(REPO / "admin" / name, site / name)
         if args.out.exists():
             shutil.rmtree(args.out)

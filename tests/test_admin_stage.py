@@ -51,10 +51,10 @@ class AdminStage(unittest.TestCase):
     def test_stages_dist_and_admin_files(self):
         r = self.run_stage(FAKE)
         self.assertEqual(r.returncode, 0, r.stderr)
-        for name in ("sveltia-cms.js", "chunks/a.js", "index.html", "config.json"):
+        for name in ("sveltia-cms.js", "chunks/a.js", "index.html", "config.json", "cover-crop.js"):
             self.assertTrue((self.out / name).is_file(), name)
-        self.assertEqual((self.out / "config.json").read_bytes(), (REPO / "admin/config.json").read_bytes())
-        self.assertEqual((self.out / "index.html").read_bytes(), (REPO / "admin/index.html").read_bytes())
+        for name in ("config.json", "index.html", "cover-crop.js"):
+            self.assertEqual((self.out / name).read_bytes(), (REPO / "admin" / name).read_bytes(), name)
 
     def test_wrong_hash_stages_nothing(self):
         r = self.run_stage(FAKE, pin_bytes=b"something else")

@@ -42,8 +42,13 @@ class AdminConfig(unittest.TestCase):
     def test_index_loads_local_script_and_json_config(self):
         d = parse((ADMIN / "index.html").read_text())
         scripts = d.find_all("script")
-        self.assertEqual([s.attrs.get("src") for s in scripts], ["sveltia-cms.js"])
-        self.assertNotIn("type", scripts[0].attrs)
+        # cover-crop.js registers a field type, so it must run after the CMS
+        # script and before DOMContentLoaded, when Sveltia starts: a plain,
+        # blocking script, not a module, defer or async one.
+        self.assertEqual([s.attrs.get("src") for s in scripts], ["sveltia-cms.js", "cover-crop.js"])
+        for s in scripts:
+            for attr in ("type", "defer", "async"):
+                self.assertNotIn(attr, s.attrs, s.attrs.get("src"))
         link = d.find("link", rel="cms-config-url")
         self.assertEqual((link.attrs["type"], link.attrs["href"]), ("application/json", "config.json"))
 
@@ -108,6 +113,12 @@ class AdminConfig(unittest.TestCase):
         keys = set(re.findall(r'"([a-z]+)" "[A-Za-z]+"', names))
         self.assertEqual(len(keys), 10)
         self.assertEqual({norm(o) for o in fields("posts")["image_anchor"]["options"]}, keys)
+
+    def test_cover_crop_picker_is_registered_and_used(self):
+        js = (ADMIN / "cover-crop.js").read_text()
+        self.assertRegex(js, r'registerFieldType\(\{\s*name: "cover-crop"')
+        a = fields("posts")["image_anchor"]
+        self.assertEqual((a["widget"], a.get("required")), ("cover-crop", False))
 
     def test_dates_keep_offset(self):
         d = fields("posts")["date"]

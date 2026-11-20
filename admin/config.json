@@ -96,7 +96,7 @@
         {
           "name": "image_anchor",
           "label": "Cover crop",
-          "widget": "select",
+          "widget": "cover-crop",
           "options": [
             "smart",
             "center",
@@ -110,7 +110,7 @@
             "bottom right"
           ],
           "required": false,
-          "hint": "Which part of the cover to keep when it is cropped to 3:2. Empty means smart."
+          "hint": "Which part of the cover to keep when it is cropped to 3:2. Smart lets Hugo pick when the site builds. Empty means smart."
         },
         {
           "name": "draft",
