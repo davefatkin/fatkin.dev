@@ -143,11 +143,40 @@ class Resume(unittest.TestCase):
         for bad in ("<", "data-resume", "555 0100", "Secret Corp", "French", "\u2013", "\u2014", "\n\n\n"):
             self.assertNotIn(bad, md, bad)
 
-    def test_text_downloads_clean(self):
-        txt = (self.s / "resume/dave-fatkin-resume.txt").read_text()
-        self.assertIn("https://fatkin.dev/resume/", txt)
+    def text(self):
+        return (self.s / "resume/dave-fatkin-resume.txt").read_text()
+
+    def test_text_download_layout(self):
+        lines = self.text().splitlines()
+        self.assertEqual(lines[:12], ["Fixture Person", "Engineering manager", "Springfield, IL", "fixture@example.org",
+                                      "https://example.org", "https://github.com/fixture", "", "Summary", "",
+                                      "  Builds teams and tools.", "", "Experience"])
+        block = self.text().split("\nExperience\n\n", 1)[1].split("\n\nBeta\n", 1)[0]
+        self.assertEqual(block.splitlines(), [
+            "Acme", "https://acme.example.org", "Remote", "Engineering manager, January 2024 to November 2026",
+            "  Lead.", "", "  - Did a thing.", "Developer, February 2019 to December 2023", "  - Earlier thing."])
+        self.assertTrue(self.text().rstrip("\n").endswith("Updated January 2027, https://fatkin.dev/resume/"))
+
+    def test_text_wraps_at_80(self):
+        lines = self.text().splitlines()
+        self.assertTrue(all(len(line) <= 80 for line in lines), [l for l in lines if len(l) > 80])
+        start = next(i for i, l in enumerate(lines) if l.startswith("  A small self-hosted"))
+        desc = []
+        for line in lines[start:]:
+            if not line.startswith("  "):
+                break
+            desc.append(line)
+        self.assertGreaterEqual(len(desc), 3)
+        self.assertEqual(" ".join(l.strip() for l in desc),
+                         "A small self-hosted tool that tracks things for people who like tracking things, built "
+                         "with a handful of boring and dependable parts so that it keeps running for years without "
+                         "anyone needing to look after it.")
+
+    def test_text_has_no_dashes_or_markup(self):
+        txt = self.text()
         self.assertNotRegex(txt, r"[#<>*_`]")
-        self.assertTrue(all(len(line) <= 80 for line in txt.splitlines()))
+        for bad in ("data-resume", "555 0100", "Secret Corp", "French", "\u2013", "\u2014", "\n\n\n"):
+            self.assertNotIn(bad, txt, bad)
 
     def test_missing_pdf_fails(self):
         self.assertIn("dave-fatkin-resume.pdf", build_fails("bad-resume-pdf"))

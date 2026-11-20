@@ -1,5 +1,29 @@
-{{ site.Title }}
-{{ with .Params.updated }}
-Updated {{ (time.AsTime .).Format "January 2006" }}
-{{ end }}
-{{ .Permalink }}
+{{- $r := partial "resume/data.html" . -}}
+{{- $head := slice $r.name -}}
+{{- with $r.headline }}{{ $head = $head | append . }}{{ end -}}
+{{- range $r.contact -}}
+  {{- if and .url (not (hasPrefix .url "mailto:")) }}{{ $head = $head | append .url }}{{ else }}{{ $head = $head | append .text }}{{ end -}}
+{{- end -}}
+{{- $out := slice (delimit $head "\n") -}}
+{{- range $r.sections -}}
+  {{- $chunks := slice .title -}}
+  {{- with .html }}{{ $chunks = $chunks | append (partial "resume/to-text.html" (dict "html" . "indent" "  ")) }}{{ end -}}
+  {{- range .items -}}
+    {{- $lines := slice .heading -}}
+    {{- with .url }}{{ $lines = $lines | append . }}{{ end -}}
+    {{- with .location }}{{ $lines = $lines | append . }}{{ end -}}
+    {{- with partial "resume/text-line.html" . }}{{ $lines = $lines | append . }}{{ end -}}
+    {{- with .html }}{{ $lines = $lines | append (partial "resume/to-text.html" (dict "html" . "indent" "  ")) }}{{ end -}}
+    {{- with .keywords }}{{ $lines = $lines | append (partial "resume/wrap.html" (dict "text" (delimit . ", ") "first" "  " "indent" "  ")) }}{{ end -}}
+    {{- range .roles -}}
+      {{- with partial "resume/text-line.html" . }}{{ $lines = $lines | append . }}{{ end -}}
+      {{- with .html }}{{ $lines = $lines | append (partial "resume/to-text.html" (dict "html" . "indent" "  ")) }}{{ end -}}
+    {{- end -}}
+    {{- $chunks = $chunks | append (delimit $lines "\n") -}}
+  {{- end -}}
+  {{- $out = $out | append (delimit $chunks "\n\n") -}}
+{{- end -}}
+{{- $footer := .Permalink -}}
+{{- with .Params.updated }}{{ $footer = printf "Updated %s, %s" ((time.AsTime .).Format "January 2006") $footer }}{{ end -}}
+{{- $out = $out | append $footer -}}
+{{ delimit $out "\n\n" }}

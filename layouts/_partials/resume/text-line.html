@@ -1,0 +1,7 @@
+{{- /* "Position, January 2024 to November 2026" for the text resume, wrapped at 80. */ -}}
+{{- $parts := slice -}}
+{{- with .subheading }}{{ $parts = $parts | append . }}{{ end -}}
+{{- with .period }}{{ $parts = $parts | append . }}{{ end -}}
+{{- $line := "" -}}
+{{- with $parts }}{{ $line = partial "resume/wrap.html" (dict "text" (delimit . ", ") "indent" "  ") }}{{ end -}}
+{{- return $line -}}

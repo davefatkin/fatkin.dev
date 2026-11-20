@@ -1,0 +1,23 @@
+{{- /*
+  Greedy word wrap. Words are never split; a single word longer than the
+  width gets a line of its own.
+  Usage: partial "resume/wrap.html" (dict "text" $s "width" 80 "first" "  - " "indent" "    ")
+*/ -}}
+{{- $width := .width | default 80 -}}
+{{- $indent := .indent | default "" -}}
+{{- $lines := slice -}}
+{{- $line := .first | default "" -}}
+{{- $empty := true -}}
+{{- range $w := split (replaceRE `\s+` " " (strings.TrimSpace .text)) " " -}}
+  {{- if $empty -}}
+    {{- $line = printf "%s%s" $line $w -}}
+    {{- $empty = false -}}
+  {{- else if gt (add (strings.RuneCount $line) (add 1 (strings.RuneCount $w))) $width -}}
+    {{- $lines = $lines | append $line -}}
+    {{- $line = printf "%s%s" $indent $w -}}
+  {{- else -}}
+    {{- $line = printf "%s %s" $line $w -}}
+  {{- end -}}
+{{- end -}}
+{{- $lines = $lines | append $line -}}
+{{- return delimit $lines "\n" -}}

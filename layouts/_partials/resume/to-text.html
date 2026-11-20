@@ -1,0 +1,31 @@
+{{- /*
+  Cleaned resume HTML (see clean-html.html) to plain text wrapped at 80:
+  paragraphs separated by a blank line, list items as "- item" with a
+  hanging indent. Links keep their URL in parentheses.
+  Usage: partial "resume/to-text.html" (dict "html" $html "indent" "  ")
+*/ -}}
+{{- $indent := .indent | default "" -}}
+{{- $h := replaceRE `(?s)<a href="([^"]*)">(.*?)</a>` "$2 ($1)" (string .html) -}}
+{{- $blocks := findRE `(?s)<p>.*?</p>|<li>.*?</li>` $h -}}
+{{- if not $blocks }}{{ $blocks = slice (printf "<p>%s</p>" $h) }}{{ end -}}
+{{- $out := "" -}}
+{{- $prev := "" -}}
+{{- range $blocks -}}
+  {{- $kind := cond (hasPrefix . "<li>") "li" "p" -}}
+  {{- $text := htmlUnescape (replaceRE `<[^>]+>` " " .) -}}
+  {{- $wrapped := "" -}}
+  {{- if eq $kind "li" -}}
+    {{- $wrapped = partial "resume/wrap.html" (dict "text" $text "first" (printf "%s- " $indent) "indent" (printf "%s  " $indent)) -}}
+  {{- else -}}
+    {{- $wrapped = partial "resume/wrap.html" (dict "text" $text "first" $indent "indent" $indent) -}}
+  {{- end -}}
+  {{- if not $prev -}}
+    {{- $out = $wrapped -}}
+  {{- else if and (eq $kind "li") (eq $prev "li") -}}
+    {{- $out = printf "%s\n%s" $out $wrapped -}}
+  {{- else -}}
+    {{- $out = printf "%s\n\n%s" $out $wrapped -}}
+  {{- end -}}
+  {{- $prev = $kind -}}
+{{- end -}}
+{{- return $out -}}
