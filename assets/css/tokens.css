@@ -1,0 +1,79 @@
+/* Palette. Contrast is checked by tests/test_style.py. */
+:root {
+  --teal: #0E4D4F;
+  --teal-deep: #0A3A3C;
+  --paper: #F2EFE6;
+  --pink-on-teal: #FF9CC2;
+  --white: #FFFFFF;
+  --ink: #1B1F24;
+  --muted: #5A6370;
+  --rule: #E6E8EB;
+  --pink-on-white: #B30C50;
+
+  --paper-muted: color-mix(in srgb, var(--paper) 70%, var(--teal));
+  --rule-on-teal: color-mix(in srgb, var(--paper) 18%, var(--teal));
+
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* Teal surfaces: home, section and tag pages, in both themes. */
+.surface-teal {
+  color-scheme: dark;
+  --bg: var(--teal);
+  --fg: var(--paper);
+  --fg-muted: var(--paper-muted);
+  --line: var(--rule-on-teal);
+  --accent: var(--pink-on-teal);
+  --heading: var(--paper);
+  --bar-bg: var(--teal);
+  --bar-fg: var(--paper);
+  --bar-accent: var(--pink-on-teal);
+  --code-bg: var(--teal-deep);
+  --code-fg: var(--paper);
+}
+
+/* Reading pages in the light theme: white with a teal bar. */
+.surface-paper {
+  color-scheme: light;
+  --bg: var(--white);
+  --fg: var(--ink);
+  --fg-muted: var(--muted);
+  --line: var(--rule);
+  --accent: var(--pink-on-white);
+  --heading: var(--teal);
+  --bar-bg: var(--teal);
+  --bar-fg: var(--paper);
+  --bar-accent: var(--pink-on-teal);
+  --code-bg: var(--teal);
+  --code-fg: var(--paper);
+}
+
+/* Reading pages in the dark theme: teal, with a deeper bar and code blocks. */
+html[data-theme="dark"] .surface-paper {
+  color-scheme: dark;
+  --bg: var(--teal);
+  --fg: var(--paper);
+  --fg-muted: var(--paper-muted);
+  --line: var(--rule-on-teal);
+  --accent: var(--pink-on-teal);
+  --heading: var(--paper);
+  --bar-bg: var(--teal-deep);
+  --code-bg: var(--teal-deep);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .surface-paper {
+    color-scheme: dark;
+    --bg: var(--teal);
+    --fg: var(--paper);
+    --fg-muted: var(--paper-muted);
+    --line: var(--rule-on-teal);
+    --accent: var(--pink-on-teal);
+    --heading: var(--paper);
+    --bar-bg: var(--teal-deep);
+    --code-bg: var(--teal-deep);
+  }
+}

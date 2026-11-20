@@ -1,0 +1,8 @@
+{{- /* Every stylesheet, in cascade order. One bundle, minified and fingerprinted. */ -}}
+{{- $files := slice "css/fonts.css" "css/tokens.css" "css/base.css" -}}
+{{- $res := slice -}}
+{{- range $files -}}
+  {{- $res = $res | append (resources.Get .) -}}
+{{- end -}}
+{{- $css := $res | resources.Concat "css/site.css" | minify | fingerprint -}}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">

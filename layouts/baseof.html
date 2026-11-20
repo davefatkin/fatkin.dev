@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>{{ .Title }}</title>
+{{ partial "head/css.html" . }}
 </head>
-<body>
+<body class="surface-{{ partial "surface.html" . }}">
 <main id="main">
 {{ block "main" . }}{{ end }}
 </main>

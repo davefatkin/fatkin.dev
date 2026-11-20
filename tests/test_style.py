@@ -1,0 +1,87 @@
+import re
+import unittest
+
+from support import REPO, build, html_pages, page
+
+SPEC = {
+    "teal": "#0E4D4F", "teal-deep": "#0A3A3C", "paper": "#F2EFE6", "pink-on-teal": "#FF9CC2",
+    "white": "#FFFFFF", "ink": "#1B1F24", "muted": "#5A6370", "rule": "#E6E8EB", "pink-on-white": "#B30C50",
+}
+FONT_FILES = [f"{n}.woff2" for n in (
+    "bricolage-grotesque-600", "bricolage-grotesque-800", "newsreader-400", "newsreader-400-italic",
+    "newsreader-500", "instrument-sans-400", "instrument-sans-500", "instrument-sans-600", "jetbrains-mono-400")]
+
+
+def _rgb(h: str) -> list[int]:
+    h = h.lstrip("#")
+    return [int(h[i:i + 2], 16) for i in (0, 2, 4)]
+
+
+def _lum(h: str) -> float:
+    c = [x / 255 for x in _rgb(h)]
+    c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def contrast(a: str, b: str) -> float:
+    la, lb = _lum(a), _lum(b)
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+
+def mix(fg: str, bg: str, alpha: float) -> str:
+    return "#" + "".join(f"{round(alpha * f + (1 - alpha) * b):02X}" for f, b in zip(_rgb(fg), _rgb(bg)))
+
+
+class Style(unittest.TestCase):
+    def tokens(self):
+        return dict(re.findall(r"--([a-z-]+):\s*(#[0-9A-Fa-f]{6});", (REPO / "assets/css/tokens.css").read_text()))
+
+    def test_palette_matches_spec(self):
+        t = self.tokens()
+        self.assertEqual({k: v.upper() for k, v in t.items() if k in SPEC}, SPEC)
+
+    def test_palette_contrast(self):
+        t = self.tokens()
+        pairs = [("paper", "teal"), ("paper", "teal-deep"), ("pink-on-teal", "teal"), ("pink-on-teal", "teal-deep"),
+                 ("ink", "white"), ("muted", "white"), ("pink-on-white", "white"), ("teal", "white")]
+        for fg, bg in pairs:
+            self.assertGreaterEqual(contrast(t[fg], t[bg]), 4.5, (fg, bg))
+        self.assertGreaterEqual(contrast(mix(t["paper"], t["teal"], .7), t["teal"]), 4.5)
+
+    def test_banned_colors_absent(self):
+        for f in list((REPO / "assets").rglob("*")) + list((REPO / "layouts").rglob("*")):
+            if f.is_file():
+                self.assertNotRegex(f.read_text().lower(), r"ff6fa5|ff1a75", f)
+
+    def test_fonts_present(self):
+        for name in FONT_FILES:
+            self.assertEqual((REPO / "static/fonts" / name).read_bytes()[:4], b"wOF2", name)
+        for fam in ["bricolage-grotesque", "newsreader", "instrument-sans", "jetbrains-mono"]:
+            self.assertIn("SIL Open Font License", (REPO / f"static/fonts/OFL-{fam}.txt").read_text())
+
+    def test_font_faces_swap_and_local(self):
+        css = (REPO / "assets/css/fonts.css").read_text()
+        self.assertEqual(css.count("@font-face"), 9)
+        self.assertEqual(css.count("font-display: swap"), 9)
+        self.assertNotIn("http", css)
+        for name in FONT_FILES:
+            self.assertIn(f"/fonts/{name}", css)
+
+    def test_one_stylesheet_per_page(self):
+        for url, doc in html_pages(build("full")):
+            links = doc.find_all("link", rel="stylesheet")
+            self.assertEqual(len(links), 1, url)
+            self.assertRegex(links[0].attrs["href"], r"^/css/site\.min\.[0-9a-f]{64}\.css$")
+            self.assertTrue(links[0].attrs.get("integrity"))
+
+    def test_surface_classes(self):
+        s = build("full")
+        for url, want in [("/", "surface-teal"), ("/writing/", "surface-teal"), ("/projects/", "surface-teal"),
+                          ("/tag/personal/", "surface-teal"), ("/ein-made-me-do-it/", "surface-paper"),
+                          ("/projects/einvault/", "surface-paper"), ("/about/", "surface-paper"),
+                          ("/404.html", "surface-paper")]:
+            self.assertIn(want, page(s, url).find("body").attrs.get("class", "").split(), url)
+
+
+if __name__ == "__main__":
+    unittest.main()
