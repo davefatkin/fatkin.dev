@@ -54,6 +54,20 @@ class Head(unittest.TestCase):
         link = page(self.s, "/").find("link", type="application/rss+xml")
         self.assertEqual(link.attrs["href"], "https://fatkin.dev/index.xml")
 
+    def test_core_fonts_preloaded(self):
+        # The faces every page uses load with the HTML, not after the CSS,
+        # so text does not reflow when they arrive.
+        want = {f"/fonts/{n}.woff2" for n in ("bricolage-grotesque-600", "bricolage-grotesque-800",
+                                               "instrument-sans-400", "instrument-sans-600", "newsreader-400")}
+        for url, d in html_pages(self.s):
+            links = [l for l in d.find("head").find_all("link", rel="preload") if l.attrs.get("as") == "font"]
+            self.assertEqual({l.attrs["href"] for l in links}, want, url)
+            for l in links:
+                self.assertEqual(l.attrs.get("type"), "font/woff2", url)
+                self.assertIn("crossorigin", l.attrs, url)
+        for href in want:
+            self.assertTrue((self.s / href.lstrip("/")).is_file(), href)
+
     def test_icons(self):
         d = page(self.s, "/")
         self.assertEqual(d.find("link", rel="icon").attrs["href"], "/favicon.ico")

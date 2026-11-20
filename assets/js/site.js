@@ -44,7 +44,6 @@
     }
   });
 
-  button.hidden = false;
   render();
 })();
 

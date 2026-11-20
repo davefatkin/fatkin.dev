@@ -50,7 +50,9 @@ class Frame(unittest.TestCase):
 
     def test_theme_toggle(self):
         b = page(self.s, "/").find("button", class_="theme-toggle")
-        self.assertIn("hidden", b.attrs)
+        # It takes its space from the first paint (no shift when the script
+        # loads) and stays invisible and unfocusable until scripts run.
+        self.assertNotIn("hidden", b.attrs)
         self.assertEqual(b.attrs["type"], "button")
         self.assertEqual(b.attrs["aria-label"], "Switch to dark theme")
         self.assertEqual({s.attrs["data-icon"] for s in b.find_all("svg")}, {"sun", "moon"})
@@ -65,6 +67,12 @@ class Frame(unittest.TestCase):
             self.assertRegex(ext[0].attrs["src"], r"^/js/site\.min\.[0-9a-f]{64}\.js$")
             self.assertIn("defer", ext[0].attrs)
             self.assertTrue(ext[0].attrs.get("integrity"))
+
+    def test_toggle_hidden_without_scripts(self):
+        script = "".join(c for c in page(self.s, "/").find("head").find("script").children if isinstance(c, str))
+        self.assertIn('classList.add("js")', script)
+        css = next(self.s.glob("css/site.min.*.css")).read_text()
+        self.assertRegex(css, r"html:not\(\.js\) \.theme-toggle\{visibility:hidden\}")
 
     def test_inline_theme_script_small(self):
         head = page(self.s, "/").find("head")

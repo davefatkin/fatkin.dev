@@ -154,8 +154,10 @@ main:focus {
   cursor: pointer;
 }
 
-.theme-toggle[hidden] {
-  display: none;
+/* Without scripts the toggle cannot work: keep its space (so nothing shifts
+   when scripts load) but hide it. The inline head script adds .js. */
+html:not(.js) .theme-toggle {
+  visibility: hidden;
 }
 
 .theme-toggle .icon {
