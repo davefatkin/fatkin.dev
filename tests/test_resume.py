@@ -29,8 +29,8 @@ class Resume(unittest.TestCase):
         self.assertEqual(p.text(), "Updated January 2027")
         self.assertEqual(p.find("time").attrs["datetime"], "2027-01-15")
 
-    def test_cv_alias(self):
-        self.assertIn("url=https://fatkin.dev/resume/", (self.s / "cv/index.html").read_text())
+    def test_no_cv_redirect(self):
+        self.assertFalse((self.s / "cv").exists())
 
     def test_nav_current(self):
         a = self.d.find("ul", class_="nav-wide").find("a", **{"aria-current": "page"})
