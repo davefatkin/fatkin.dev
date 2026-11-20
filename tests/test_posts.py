@@ -57,12 +57,18 @@ class Posts(unittest.TestCase):
         self.assertEqual(len(items), 7)
         self.assertEqual(items[0].find("a").text(), "Leaving Discord")
         self.assertEqual(items[-1].find("a").text(), "Older three")
-        self.assertEqual(items[0].find("time").text(), "June 2026")
+        self.assertEqual(items[0].find("time").text(), "June 16, 2026")
+        self.assertEqual(items[0].find("span", class_="track-sub").text(), "June 16, 2026 · Projects, Personal")
+        for li in items:
+            self.assertEqual(len(li.find_all("a")), 1)  # tags are text, not links
+        untagged = next(li for li in items if li.find("a").text() == "No tags here")
+        self.assertEqual(untagged.find("span", class_="track-sub").text(), "January 10, 2026")
 
     def test_tag_page(self):
         d = page(self.s, "/tag/personal/")
         self.assertEqual(d.find("h1").text(), "Posts tagged Personal")
         self.assertEqual([a.text() for a in d.find("ol").find_all("a")], ["Leaving Discord", "Ein made me do it"])
+        self.assertEqual(d.find("ol").find("span", class_="track-sub").text(), "June 16, 2026")
 
     def test_tables_scroll_inside_a_labelled_region(self):
         wrap = page(self.s, "/writing/older-3/").find("div", class_="table-wrap")

@@ -1,6 +1,7 @@
 {{- /*
   Numbered tracklist of pages.
-  Usage: partial "tracklist.html" (dict "pages" $pages "sub" "summary"|"month" "numbers" "weight"|"position")
+  Usage: partial "tracklist.html" (dict "pages" $pages "sub" "summary"|"month"|"date"|"date-tags" "numbers" "weight"|"position")
+  "date-tags" adds the post's tags as plain text (no links: small targets under the title).
   Numbers come from the li value attribute so screen readers hear a normal list.
 */ -}}
 {{- $opts := . -}}
@@ -13,6 +14,10 @@
     <a href="{{ $p.RelPermalink }}">{{ partial "title.html" $p }}</a>
     {{- if eq $opts.sub "month" }}
     <span class="track-sub"><time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "January 2006" }}</time></span>
+    {{- else if in (slice "date" "date-tags") $opts.sub }}
+    {{- $tags := slice }}
+    {{- if eq $opts.sub "date-tags" }}{{ range $p.GetTerms "tags" }}{{ $tags = $tags | append .LinkTitle }}{{ end }}{{ end }}
+    <span class="track-sub"><time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "January 2, 2006" }}</time>{{ with $tags }} · {{ delimit . ", " }}{{ end }}</span>
     {{- else }}
     {{- with $p.Summary }}
     <span class="track-sub">{{ . | plainify | htmlUnescape }}</span>

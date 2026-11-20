@@ -4,7 +4,7 @@
   {{- with .Content }}
   <div class="intro prose">{{ . }}</div>
   {{- end }}
-  {{ partial "tracklist.html" (dict "pages" .Pages.ByDate.Reverse "sub" "month" "numbers" "position") }}
+  {{ partial "tracklist.html" (dict "pages" .Pages.ByDate.Reverse "sub" "date-tags" "numbers" "position") }}
   {{- if not .Pages }}
   <p class="empty">Nothing here yet.</p>
   {{- end }}
