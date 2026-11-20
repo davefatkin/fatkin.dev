@@ -6,7 +6,7 @@ Source for [fatkin.dev](https://fatkin.dev), Dave Fatkin's site: projects, writi
 
 The public copy of this repo is a filtered, code-only mirror of a private repo. It is synced automatically. Posts, photos and the resume are not included and are not covered by the MIT license.
 
-Changes go through issues, not pull requests. `tests/test_ghost_urls.py` and the checks that read real content only run in the private repo. In the public copy they are absent or skipped.
+Changes go through issues, not pull requests.
 
 ## Requirements
 
