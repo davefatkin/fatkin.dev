@@ -1,5 +1,26 @@
 {{ define "main" }}
-<h1>{{ .Title }}</h1>
-{{ .Content }}
-<ul>{{ range .Pages }}<li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>{{ end }}</ul>
+{{- $projects := where (where site.RegularPages "Section" "projects") "Params.featured" true -}}
+{{- $posts := first 5 (where site.RegularPages "Section" "posts").ByDate.Reverse -}}
+<div class="wrap home">
+  <h1 class="name">{{ range $i, $w := split site.Title " " }}{{ if $i }} {{ end }}<span>{{ $w }}</span>{{ end }}</h1>
+  <div class="intro">{{ .Content }}</div>
+  {{- if or $projects $posts }}
+  <div class="sides">
+    {{- with $projects.ByWeight }}
+    <section class="side" aria-labelledby="side-a">
+      <h2 id="side-a">Side A: building</h2>
+      {{ partial "tracklist.html" (dict "pages" . "sub" "summary" "numbers" "weight") }}
+      <p class="more"><a href="/projects/">All projects</a></p>
+    </section>
+    {{- end }}
+    {{- with $posts }}
+    <section class="side" aria-labelledby="side-b">
+      <h2 id="side-b">Side B: writing</h2>
+      {{ partial "tracklist.html" (dict "pages" . "sub" "month" "numbers" "position") }}
+      <p class="more"><a href="/writing/">All writing</a></p>
+    </section>
+    {{- end }}
+  </div>
+  {{- end }}
+</div>
 {{ end }}

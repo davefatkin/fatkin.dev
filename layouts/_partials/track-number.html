@@ -1,0 +1,9 @@
+{{- /* A project's track number: its 1-based position among all published projects by weight. */ -}}
+{{- $n := 0 -}}
+{{- $url := .RelPermalink -}}
+{{- range $i, $p := (where site.RegularPages "Section" "projects").ByWeight -}}
+  {{- if eq $p.RelPermalink $url -}}
+    {{- $n = add $i 1 -}}
+  {{- end -}}
+{{- end -}}
+{{- return $n -}}
