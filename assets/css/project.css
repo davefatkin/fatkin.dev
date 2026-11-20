@@ -1,0 +1,108 @@
+/* Project write-up pages. */
+
+.track {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--accent);
+}
+
+.project h1 {
+  margin-bottom: 0.75rem;
+}
+
+.lede {
+  margin: 0 0 1.5rem;
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2.25rem;
+  margin: 0 0 1.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+}
+
+.facts dt {
+  color: var(--fg-muted);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0 0 2rem;
+  padding: 0;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1.5px solid var(--button-bg);
+  border-radius: 3px;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button .icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.button-primary {
+  background: var(--button-bg);
+  color: var(--button-fg);
+}
+
+.button-secondary {
+  background: transparent;
+  color: var(--button-bg);
+}
+
+.button:hover {
+  text-decoration-line: underline;
+  text-decoration-color: currentColor;
+}
+
+.project-body {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 39.99rem) {
+  .facts {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .facts div {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 1rem;
+  }
+
+  .buttons {
+    flex-direction: column;
+  }
+
+  .button {
+    width: 100%;
+  }
+}

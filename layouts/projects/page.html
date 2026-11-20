@@ -1,0 +1,32 @@
+{{ define "main" }}
+{{- if and .Params.image (not .Params.image_alt) -}}
+  {{- errorf "%s: image is set but image_alt is empty" .File.Path -}}
+{{- end -}}
+<article class="wrap reading project">
+  <p class="track">Side A, track {{ partial "track-number.html" . }}</p>
+  <h1>{{ .Title }}</h1>
+  {{- with .Summary }}
+  <p class="lede">{{ . | plainify | htmlUnescape }}</p>
+  {{- end }}
+  {{- $facts := slice -}}
+  {{- with .Params.role }}{{ $facts = $facts | append (dict "label" "Role" "value" .) }}{{ end -}}
+  {{- with .Params.when }}{{ $facts = $facts | append (dict "label" "When" "value" .) }}{{ end -}}
+  {{- with .Params.stack }}{{ $facts = $facts | append (dict "label" "Built with" "value" (delimit . ", ")) }}{{ end -}}
+  {{- with $facts }}
+  <dl class="facts">
+    {{- range . }}
+    <div><dt>{{ .label }}</dt><dd>{{ .value }}</dd></div>
+    {{- end }}
+  </dl>
+  {{- end }}
+  {{- with .Params.links }}
+  <ul class="buttons" role="list">
+    {{- range $i, $l := . }}
+    {{- $icon := cond (eq $l.kind "github") "github" "external" }}
+    <li><a class="button {{ cond (eq $i 0) "button-primary" "button-secondary" }}" href="{{ $l.url }}">{{ partial "icon.html" (dict "name" $icon) }}{{ $l.label }}</a></li>
+    {{- end }}
+  </ul>
+  {{- end }}
+  <div class="prose project-body">{{ .Content }}</div>
+</article>
+{{ end }}

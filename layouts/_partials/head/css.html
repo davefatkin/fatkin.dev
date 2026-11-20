@@ -1,5 +1,5 @@
 {{- /* Every stylesheet, in cascade order. One bundle, minified and fingerprinted. */ -}}
-{{- $files := slice "css/fonts.css" "css/tokens.css" "css/base.css" "css/frame.css" "css/home.css" "css/reading.css" "css/chroma.css" -}}
+{{- $files := slice "css/fonts.css" "css/tokens.css" "css/base.css" "css/frame.css" "css/home.css" "css/reading.css" "css/chroma.css" "css/project.css" -}}
 {{- $res := slice -}}
 {{- range $files -}}
   {{- $res = $res | append (resources.Get .) -}}

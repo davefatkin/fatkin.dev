@@ -33,6 +33,8 @@
   --bar-accent: var(--pink-on-teal);
   --code-bg: var(--teal-deep);
   --code-fg: var(--paper);
+  --button-bg: var(--paper);
+  --button-fg: var(--teal);
 }
 
 /* Reading pages in the light theme: white with a teal bar. */
@@ -49,6 +51,8 @@
   --bar-accent: var(--pink-on-teal);
   --code-bg: var(--teal);
   --code-fg: var(--paper);
+  --button-bg: var(--teal);
+  --button-fg: var(--paper);
 }
 
 /* Reading pages in the dark theme: teal, with a deeper bar and code blocks. */
@@ -62,6 +66,8 @@ html[data-theme="dark"] .surface-paper {
   --heading: var(--paper);
   --bar-bg: var(--teal-deep);
   --code-bg: var(--teal-deep);
+  --button-bg: var(--paper);
+  --button-fg: var(--teal);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -75,5 +81,7 @@ html[data-theme="dark"] .surface-paper {
     --heading: var(--paper);
     --bar-bg: var(--teal-deep);
     --code-bg: var(--teal-deep);
+    --button-bg: var(--paper);
+    --button-fg: var(--teal);
   }
 }

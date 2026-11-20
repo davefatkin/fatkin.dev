@@ -1,0 +1,63 @@
+import unittest
+
+from support import build, build_fails, page
+
+
+class Projects(unittest.TestCase):
+    def setUp(self):
+        self.s = build("full")
+
+    def test_track_line(self):
+        for slug, n in [("einvault", 1), ("homelab", 2), ("fluxer", 3)]:
+            self.assertEqual(page(self.s, f"/projects/{slug}/").find("p", class_="track").text(), f"Side A, track {n}")
+
+    def test_title_and_paper_surface(self):
+        d = page(self.s, "/projects/einvault/")
+        self.assertEqual(d.find("h1").text(), "EinVault")
+        self.assertIn("surface-paper", d.find("body").attrs["class"].split())
+
+    def test_lede_and_facts(self):
+        d = page(self.s, "/projects/einvault/")
+        self.assertEqual(d.find("p", class_="lede").text(), "A self-hosted care tracker for our dog.")
+        dl = d.find("dl", class_="facts")
+        self.assertEqual([x.text() for x in dl.find_all("dt")], ["Role", "When", "Built with"])
+        self.assertEqual([x.text() for x in dl.find_all("dd")],
+                         ["Solo: design to deploy", "2025 to now", "SvelteKit, SQLite, Docker"])
+
+    def test_buttons(self):
+        a = page(self.s, "/projects/einvault/").find("ul", class_="buttons").find_all("a")
+        self.assertEqual([x.text() for x in a], ["View on GitHub", "Try the demo"])
+        self.assertEqual([x.attrs["href"] for x in a], ["https://github.com/davefatkin/einvault", "https://demo.example.org/"])
+        self.assertIn("button-primary", a[0].attrs["class"].split())
+        self.assertIn("button-secondary", a[1].attrs["class"].split())
+        self.assertEqual([x.find("svg").attrs["data-icon"] for x in a], ["github", "external"])
+
+    def test_unknown_kind_gets_external_icon(self):
+        a = page(self.s, "/projects/fluxer/").find("ul", class_="buttons").find("a")
+        self.assertEqual(a.find("svg").attrs["data-icon"], "external")
+
+    def test_project_without_links_or_facts(self):
+        d = page(self.s, "/projects/homelab/")
+        self.assertIsNone(d.find("ul", class_="buttons"))
+        self.assertIsNone(d.find("dl", class_="facts"))
+        self.assertEqual(d.find("p", class_="lede").text(), "Services and hosts at home.")
+
+    def test_body_rendered(self):
+        d = page(self.s, "/projects/einvault/")
+        self.assertEqual(d.find("main").find("h2").text(), "The problem")
+
+    def test_index(self):
+        d = page(self.s, "/projects/")
+        self.assertEqual(d.find("h1").text(), "Projects")
+        self.assertIn("surface-teal", d.find("body").attrs["class"].split())
+        items = d.find("ol").find_all("li")
+        self.assertEqual([i.find("a").text() for i in items], ["EinVault", "Homelab platform", "Fluxer"])
+        self.assertEqual([i.attrs["value"] for i in items], ["1", "2", "3"])
+        self.assertEqual(items[1].find("span", class_="track-sub").text(), "Services and hosts at home.")
+
+    def test_project_image_without_alt_fails(self):
+        self.assertIn("image_alt", build_fails("bad-project-alt"))
+
+
+if __name__ == "__main__":
+    unittest.main()
