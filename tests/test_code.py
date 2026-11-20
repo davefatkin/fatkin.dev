@@ -43,5 +43,13 @@ class CodeBlocks(unittest.TestCase):
             self.assertIsNone(page(self.s, url).find("button", class_="code-copy"), url)
 
 
+    def test_inline_code_wraps_cleanly(self):
+        # Each wrapped piece of inline code gets its own padding (Safari otherwise
+        # draws the continuation outside the text column).
+        css = next(build("full").glob("css/site.min.*.css")).read_text()
+        rule = css.split(".prose :not(pre)>code{", 1)[1].split("}", 1)[0]
+        self.assertIn("-webkit-box-decoration-break:clone", rule)
+        self.assertIn("box-decoration-break:clone", rule.replace("-webkit-box-decoration-break:clone", ""))
+
 if __name__ == "__main__":
     unittest.main()

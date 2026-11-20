@@ -129,6 +129,10 @@
   border-radius: 3px;
   background: var(--line);
   font-size: 0.875em;
+  /* When it wraps, each line's piece gets its own padding and corners
+     (Safari otherwise draws the continuation outside the text column). */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .prose pre {
