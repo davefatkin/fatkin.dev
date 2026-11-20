@@ -1,0 +1,21 @@
+{{- /*
+  Round portrait at the start of a page (About). Square WebP copies at 1x, 2x
+  and 3x of its largest displayed size; the original is never published.
+  Usage: partial "portrait.html" (dict "page" $page "src" "me.jpg" "alt" "...")
+*/ -}}
+{{- partial "check-image.html" (dict "page" .page "src" .src "alt" .alt "field" "portrait_alt") -}}
+{{- $res := .page.Resources.Get .src -}}
+{{- if not (partial "processable.html" $res) -}}
+  {{- errorf "%s: portrait %q is not a JPEG, PNG or WebP in the page's folder" .page.File.Path .src -}}
+{{- end -}}
+{{- $img := $res.Filter images.AutoOrient -}}
+{{- $set := slice -}}
+{{- $largest := "" -}}
+{{- range slice 144 288 432 -}}
+  {{- if le . (math.Min $img.Width $img.Height) -}}
+    {{- $largest = $img.Fill (printf "%dx%d webp q85 Center" . .) -}}
+    {{- $set = $set | append (printf "%s %dw" $largest.RelPermalink .) -}}
+  {{- end -}}
+{{- end -}}
+<img class="portrait" src="{{ $largest.RelPermalink }}" srcset="{{ delimit $set ", " }}" sizes="9rem" width="{{ $largest.Width }}" height="{{ $largest.Height }}" alt="{{ .alt }}">
+{{- /* trim */ -}}

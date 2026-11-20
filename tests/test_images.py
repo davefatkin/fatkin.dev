@@ -96,5 +96,25 @@ class Images(unittest.TestCase):
         self.assertNotIn("srcset", img.attrs)
 
 
+
+class Portrait(unittest.TestCase):
+    def test_portrait_renders_square_before_the_text(self):
+        d = page(build("portrait"), "/about/")
+        img = d.find("img", class_="portrait")
+        self.assertIsNotNone(img)
+        self.assertEqual(img.attrs["alt"], "Dave Fatkin smiling")
+        self.assertEqual(img.attrs["width"], img.attrs["height"])
+        self.assertTrue(all(u.split()[0].endswith(".webp") for u in img.attrs["srcset"].split(",")))
+        prose = d.find("div", class_="prose")
+        first = [c for c in prose.children if not isinstance(c, str)][0]
+        self.assertEqual((first.tag, first.attrs.get("class")), ("img", "portrait"))
+        self.assertFalse((build("portrait") / "about/me.jpg").exists())  # original not published
+
+    def test_portrait_needs_alt(self):
+        self.assertIn("portrait_alt", build_fails("bad-portrait-alt"))
+
+    def test_no_portrait_by_default(self):
+        self.assertIsNone(page(build("full"), "/about/").find("img", class_="portrait"))
+
 if __name__ == "__main__":
     unittest.main()

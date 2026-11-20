@@ -236,3 +236,28 @@
   font-family: var(--font-sans);
   color: var(--fg-muted);
 }
+
+/* About: round portrait beside the opening paragraph; centered above it on phones. */
+.prose .portrait {
+  float: left;
+  width: 9rem;
+  height: 9rem;
+  margin: 0.35rem 1.5rem 0.75rem 0;
+  border-radius: 50%;
+  object-fit: cover;
+  shape-outside: circle(50%);
+}
+
+.prose p:has(> img:not(.portrait)) {
+  clear: both;
+}
+
+@media (max-width: 39.99rem) {
+  .prose .portrait {
+    float: none;
+    display: block;
+    width: 8rem;
+    height: 8rem;
+    margin: 0 auto 1.25rem;
+  }
+}
