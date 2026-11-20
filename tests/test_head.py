@@ -50,10 +50,6 @@ class Head(unittest.TestCase):
         self.assertIsNone(meta(about, "article:published_time"))
         self.assertEqual(meta(page(self.s, "/"), "og:type"), "website")
 
-    def test_bundle_feature_image_shares_with_full_url(self):
-        d = page(self.s, "/writing/ein-made-me-do-it/")
-        self.assertEqual(meta(d, "og:image"), "https://fatkin.dev/writing/ein-made-me-do-it/cover.png")
-
     def test_rss_autodiscovery(self):
         link = page(self.s, "/").find("link", type="application/rss+xml")
         self.assertEqual(link.attrs["href"], "https://fatkin.dev/index.xml")

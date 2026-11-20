@@ -15,7 +15,7 @@
 
 .reading > *,
 .listing > * {
-  max-width: 65ch;
+  max-width: min(65ch, 100%);
 }
 
 .meta {

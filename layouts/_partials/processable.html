@@ -1,0 +1,2 @@
+{{- /* Raster images Hugo can resize. SVG and GIF (animation) are served as is. */ -}}
+{{- return (and . (in (slice "image/jpeg" "image/png" "image/webp" "image/tiff" "image/bmp") .MediaType.Type)) -}}

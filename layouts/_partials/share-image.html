@@ -1,6 +1,11 @@
-{{- /* Absolute URL of the image used when the page is shared. */ -}}
+{{- /* Absolute URL of the image used when the page is shared (1200x630 JPEG for bundle images). */ -}}
 {{- $img := "/images/share.png" | absURL -}}
 {{- with .Params.image -}}
-  {{- $img = partial "image-url.html" (dict "page" $ "src" . "absolute" true) -}}
+  {{- $res := $.Resources.Get . -}}
+  {{- if partial "processable.html" $res -}}
+    {{- $img = (($res.Filter images.AutoOrient).Fill "1200x630 jpg q85 Center").Permalink -}}
+  {{- else -}}
+    {{- $img = partial "image-url.html" (dict "page" $ "src" . "absolute" true) -}}
+  {{- end -}}
 {{- end -}}
 {{- return $img -}}

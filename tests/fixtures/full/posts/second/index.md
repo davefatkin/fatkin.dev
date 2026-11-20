@@ -10,3 +10,7 @@ image_alt: A teal cover
 Body of the second post.
 
 ![A diagram](diagram.png)
+
+![A small logo](logo.svg)
+
+[The notes](notes.pdf) and [an outside link](https://example.org/).

@@ -1,0 +1,81 @@
+import re
+import struct
+import unittest
+
+from support import build, page
+
+POST = "/writing/ein-made-me-do-it/"
+
+
+def jpeg_size(data: bytes) -> tuple[int, int]:
+    i = 2
+    while i < len(data):
+        marker, length = data[i + 1], struct.unpack(">H", data[i + 2:i + 4])[0]
+        if marker in (0xC0, 0xC1, 0xC2):
+            h, w = struct.unpack(">HH", data[i + 5:i + 9])
+            return w, h
+        i += 2 + length
+    raise ValueError("no SOF marker")
+
+
+def srcset(img) -> list[tuple[str, int]]:
+    return [(u, int(w[:-1])) for u, w in (part.split() for part in img.attrs["srcset"].split(","))]
+
+
+class Images(unittest.TestCase):
+    def setUp(self):
+        self.s = build("full")
+        self.d = page(self.s, POST)
+
+    def published(self, url):
+        return (self.s / url.lstrip("/")).is_file()
+
+    def test_feature_image_has_resized_webp_copies(self):
+        img = self.d.find("img", class_="feature")
+        widths = [w for _, w in srcset(img)]
+        self.assertEqual(widths, [480, 720, 960, 1440])
+        for url, _ in srcset(img):
+            self.assertTrue(url.startswith(POST) and url.endswith(".webp"), url)
+            self.assertTrue(self.published(url), url)
+        self.assertEqual((img.attrs["width"], img.attrs["height"]), ("1440", "720"))
+        self.assertTrue(img.attrs["src"].endswith(".webp"))
+        self.assertIn("sizes", img.attrs)
+        self.assertNotIn("loading", img.attrs)
+
+    def test_small_image_is_not_upscaled(self):
+        img = self.d.find("img", alt="A diagram")
+        self.assertEqual([w for _, w in srcset(img)], [20])
+        self.assertEqual((img.attrs["width"], img.attrs["height"]), ("20", "20"))
+        self.assertEqual(img.attrs["loading"], "lazy")
+
+    def test_svg_served_as_is(self):
+        img = self.d.find("img", alt="A small logo")
+        self.assertEqual(img.attrs["src"], POST + "logo.svg")
+        self.assertNotIn("srcset", img.attrs)
+        self.assertTrue(self.published(POST + "logo.svg"))
+
+    def test_originals_are_not_published(self):
+        # Originals can carry camera metadata such as GPS; only processed copies ship.
+        for name in ("cover.png", "diagram.png"):
+            self.assertFalse(self.published(POST + name), name)
+
+    def test_share_image_is_a_1200x630_jpeg(self):
+        og = self.d.find("meta", property="og:image").attrs["content"]
+        self.assertTrue(og.startswith("https://fatkin.dev" + POST) and og.endswith(".jpg"), og)
+        data = (self.s / og.removeprefix("https://fatkin.dev/")).read_bytes()
+        self.assertEqual(jpeg_size(data), (1200, 630))
+
+    def test_linked_files_in_the_post_folder_publish(self):
+        links = {a.text(): a.attrs["href"] for a in self.d.find("div", class_="prose").find_all("a")}
+        self.assertEqual(links["The notes"], POST + "notes.pdf")
+        self.assertTrue(self.published(POST + "notes.pdf"))
+        self.assertEqual(links["an outside link"], "https://example.org/")
+
+    def test_non_bundle_image_unchanged(self):
+        img = page(self.s, "/about/").find("main").find("img")
+        self.assertEqual(img.attrs["src"], "/content/images/ein.jpg")
+        self.assertNotIn("srcset", img.attrs)
+
+
+if __name__ == "__main__":
+    unittest.main()

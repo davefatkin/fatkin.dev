@@ -1,0 +1,29 @@
+{{- /*
+  An <img> for a content image. Files in the page's own folder that Hugo can
+  process become WebP copies at several widths (never upscaled), with width
+  and height set so the page does not jump while loading. Anything else is
+  linked as written.
+  Usage: partial "responsive-image.html" (dict "page" $page "src" "cover.jpg" "alt" "..." "class" "feature" "title" "" "lazy" true)
+*/ -}}
+{{- $res := .page.Resources.Get .src -}}
+{{- $attrs := "" -}}
+{{- with .class }}{{ $attrs = printf "%s class=%q" $attrs . }}{{ end -}}
+{{- with .title }}{{ $attrs = printf "%s title=%q" $attrs . }}{{ end -}}
+{{- if .lazy }}{{ $attrs = printf "%s loading=\"lazy\" decoding=\"async\"" $attrs }}{{ end -}}
+{{- if partial "processable.html" $res -}}
+  {{- $img := $res.Filter images.AutoOrient -}}
+  {{- $widths := slice -}}
+  {{- range slice 480 720 960 1440 -}}
+    {{- if le . $img.Width }}{{ $widths = $widths | append . }}{{ end -}}
+  {{- end -}}
+  {{- if not $widths }}{{ $widths = slice $img.Width }}{{ end -}}
+  {{- $set := slice -}}
+  {{- $largest := "" -}}
+  {{- range $widths -}}
+    {{- $largest = $img.Resize (printf "%dx webp q80" .) -}}
+    {{- $set = $set | append (printf "%s %dw" $largest.RelPermalink .) -}}
+  {{- end -}}
+<img src="{{ $largest.RelPermalink }}" srcset="{{ delimit $set ", " }}" sizes="(min-width: 48rem) 42rem, 100vw" width="{{ $largest.Width }}" height="{{ $largest.Height }}" alt="{{ .alt }}"{{ safeHTMLAttr $attrs }}>
+{{- else -}}
+<img src="{{ partial "image-url.html" (dict "page" .page "src" .src) | safeURL }}" alt="{{ .alt }}"{{ safeHTMLAttr $attrs }}>
+{{- end -}}

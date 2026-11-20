@@ -48,6 +48,15 @@ disableKinds = ["taxonomy"]
   isPlainText = true
   notAlternative = true
 
+# Files in a page's folder publish only when a template uses them, so an
+# original photo (which can carry GPS and camera data) never ships; only
+# the resized copies do.
+[[cascade]]
+  [cascade.build]
+    publishResources = false
+  [cascade.target]
+    kind = "page"
+
 # The resume bundle: HTML plus generated Markdown and text downloads.
 # Bundle files are only published when a template links them, so the raw
 # resume.json export never ships.

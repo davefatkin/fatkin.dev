@@ -64,14 +64,6 @@ class Posts(unittest.TestCase):
         self.assertEqual(d.find("h1").text(), "Posts tagged Personal")
         self.assertEqual([a.text() for a in d.find("ol").find_all("a")], ["Leaving Discord", "Ein made me do it"])
 
-    def test_bundle_images_stay_with_the_post(self):
-        d = page(self.s, "/writing/ein-made-me-do-it/")
-        self.assertEqual(d.find("img", class_="feature").attrs["src"], "/writing/ein-made-me-do-it/cover.png")
-        body = d.find("div", class_="prose").find("img")
-        self.assertEqual((body.attrs["src"], body.attrs["alt"]), ("/writing/ein-made-me-do-it/diagram.png", "A diagram"))
-        for f in ("cover.png", "diagram.png"):
-            self.assertTrue((self.s / "writing/ein-made-me-do-it" / f).is_file(), f)
-
     def test_tables_scroll_inside_a_labelled_region(self):
         wrap = page(self.s, "/writing/older-3/").find("div", class_="table-wrap")
         self.assertIsNotNone(wrap)
