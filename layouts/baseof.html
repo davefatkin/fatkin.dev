@@ -1,11 +1,17 @@
 <!doctype html>
 <html lang="en-US">
 <head>
+{{ partial "theme-init.html" . }}
 {{ partial "head.html" . }}
 </head>
 <body class="surface-{{ partial "surface.html" . }}">
-<main id="main">
+<a class="skip-link" href="#main">Skip to content</a>
+{{ partial "header.html" . }}
+<main id="main" tabindex="-1">
 {{ block "main" . }}{{ end }}
 </main>
+{{ partial "footer.html" . }}
+{{ $js := resources.Get "js/theme.js" | minify | fingerprint -}}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
 </body>
 </html>

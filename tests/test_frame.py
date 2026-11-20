@@ -1,0 +1,98 @@
+import re
+import unittest
+
+from support import build, html_pages, page
+
+
+def current(doc):
+    return doc.find("ul", class_="nav-wide").find("a", **{"aria-current": "page"})
+
+
+class Frame(unittest.TestCase):
+    def setUp(self):
+        self.s = build("full")
+
+    def test_landmarks_and_headings(self):
+        for url, d in html_pages(self.s):
+            self.assertEqual(len(d.find_all("h1")), 1, url)
+            self.assertEqual(len(d.find_all("main", id="main")), 1, url)
+            for t in ("header", "footer"):
+                self.assertEqual(len(d.find_all(t)), 1, (url, t))
+            levels = [int(n.tag[1]) for n in d.find_all() if re.fullmatch(r"h[1-6]", n.tag)]
+            self.assertTrue(all(b <= a + 1 for a, b in zip(levels, levels[1:])), (url, levels))
+
+    def test_skip_link_first(self):
+        for url, d in html_pages(self.s):
+            first = d.find("body").find_all("a")[0]
+            self.assertEqual(first.attrs["href"], "#main", url)
+            self.assertEqual(first.text(), "Skip to content", url)
+
+    def test_nav(self):
+        d = page(self.s, "/projects/einvault/")
+        nav = d.find("nav", **{"aria-label": "Main"})
+        wide = nav.find("ul", class_="nav-wide")
+        self.assertEqual([(a.text(), a.attrs["href"]) for a in wide.find_all("a")],
+                         [("Projects", "/projects/"), ("Writing", "/writing/"), ("About", "/about/"), ("Resume", "/resume/")])
+        self.assertEqual(current(d).text(), "Projects")
+        menu = nav.find("details", class_="nav-menu")
+        self.assertEqual(menu.find("summary").text(), "Menu")
+        self.assertEqual([a.attrs["href"] for a in menu.find_all("a")], ["/projects/", "/writing/", "/about/", "/resume/"])
+        for url, want in [("/ein-made-me-do-it/", "Writing"), ("/writing/", "Writing"), ("/about/", "About"),
+                          ("/projects/", "Projects")]:
+            self.assertEqual(current(page(self.s, url)).text(), want, url)
+        self.assertIsNone(current(page(self.s, "/")))
+        hrefs = [a.attrs["href"] for a in page(build("empty"), "/").find("ul", class_="nav-wide").find_all("a")]
+        self.assertEqual(hrefs, ["/projects/", "/writing/", "/about/", "/resume/"])
+
+    def test_brand_link_on_reading_pages_only(self):
+        self.assertEqual(page(self.s, "/about/").find("header").find("a", href="/").text(), "Dave Fatkin")
+        self.assertIsNone(page(self.s, "/").find("header").find("a", href="/"))
+
+    def test_theme_toggle(self):
+        b = page(self.s, "/").find("button", class_="theme-toggle")
+        self.assertIn("hidden", b.attrs)
+        self.assertEqual(b.attrs["type"], "button")
+        self.assertEqual(b.attrs["aria-label"], "Switch to dark theme")
+        self.assertEqual({s.attrs["data-icon"] for s in b.find_all("svg")}, {"sun", "moon"})
+
+    def test_scripts(self):
+        for url, d in html_pages(self.s):
+            scripts = d.find_all("script")
+            inline = [x for x in scripts if "src" not in x.attrs]
+            ext = [x for x in scripts if "src" in x.attrs]
+            self.assertEqual(len(inline), 1, url)
+            self.assertEqual(len(ext), 1, url)
+            self.assertRegex(ext[0].attrs["src"], r"^/js/theme\.min\.[0-9a-f]{64}\.js$")
+            self.assertIn("defer", ext[0].attrs)
+            self.assertTrue(ext[0].attrs.get("integrity"))
+
+    def test_inline_theme_script_small(self):
+        head = page(self.s, "/").find("head")
+        script = head.find("script")
+        self.assertIsNotNone(script)
+        self.assertLess(len("".join(c for c in script.children if isinstance(c, str))), 300)
+
+    def test_footer_links(self):
+        f = page(self.s, "/").find("footer")
+        got = {a.attrs["aria-label"]: a.attrs["href"] for a in f.find_all("a")}
+        self.assertEqual(got, {"Bluesky": "https://bsky.app/profile/fatkin.dev", "GitHub": "https://github.com/davefatkin",
+                               "LinkedIn": "https://www.linkedin.com/in/davefatkin/"})
+        for a in f.find_all("a"):
+            self.assertEqual(a.attrs.get("rel"), "me")
+        self.assertEqual(f.find("ul").attrs.get("aria-label"), "Elsewhere")
+
+    def test_svgs_hidden(self):
+        for url, d in html_pages(self.s):
+            for svg in d.find_all("svg"):
+                self.assertEqual(svg.attrs.get("aria-hidden"), "true", url)
+                self.assertEqual(svg.attrs.get("focusable"), "false", url)
+
+    def test_404(self):
+        d = page(self.s, "/404.html")
+        self.assertEqual(d.find("h1").text(), "Page not found")
+        hrefs = {a.attrs["href"] for a in d.find("main").find_all("a")}
+        self.assertTrue({"/", "/projects/", "/writing/"} <= hrefs)
+
+
+if __name__ == "__main__":
+    unittest.main()
