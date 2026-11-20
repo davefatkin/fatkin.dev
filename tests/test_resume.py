@@ -38,7 +38,7 @@ class Resume(unittest.TestCase):
 
     def item(self, heading):
         return next(a for a in self.d.find("main").find_all("article", class_="resume-item")
-                    if a.find("h3").text() == heading)
+                    if a.find("h3").text().removesuffix(" (opens in a new tab)") == heading)
 
     def lines(self, article):
         return [(p.find("span", class_="item-sub").text() if p.find("span", class_="item-sub") else "",
@@ -50,9 +50,10 @@ class Resume(unittest.TestCase):
         self.assertIn("surface-paper", self.d.find("body").attrs["class"].split())
         who = self.d.find("p", class_="who")
         self.assertEqual(who.text(),
-                         "Engineering manager · Springfield, IL · fixture@example.org · example.org · github.com/fixture")
+                         "Engineering manager · Springfield, IL · fixture@example.org · example.org (opens in a new tab) · "
+                         "github.com/fixture (opens in a new tab)")
         self.assertEqual(who.find("a", href="mailto:fixture@example.org").text(), "fixture@example.org")
-        self.assertEqual(who.find("a", href="https://github.com/fixture").text(), "github.com/fixture")
+        self.assertEqual(who.find("a", href="https://github.com/fixture").text(), "github.com/fixture (opens in a new tab)")
 
     def test_section_order_and_titles(self):
         titles = [s.find("h2").text() for s in self.d.find("main").find_all("section")]

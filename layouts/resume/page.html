@@ -10,7 +10,11 @@
   {{- with $r.headline }}{{ $who = $who | append (htmlEscape .) }}{{ end -}}
   {{- range $r.contact -}}
     {{- if .url -}}
-      {{- $who = $who | append (printf `<a href="%s">%s</a>` (htmlEscape .url) (htmlEscape .text)) -}}
+      {{- if partial "is-external.html" .url -}}
+        {{- $who = $who | append (printf `<a href="%s" target="_blank" rel="noopener">%s<span class="visually-hidden"> (opens in a new tab)</span></a>` (htmlEscape .url) (htmlEscape .text)) -}}
+      {{- else -}}
+        {{- $who = $who | append (printf `<a href="%s">%s</a>` (htmlEscape .url) (htmlEscape .text)) -}}
+      {{- end -}}
     {{- else -}}
       {{- $who = $who | append (htmlEscape .text) -}}
     {{- end -}}
@@ -41,7 +45,7 @@
     {{- range .items }}
     <article class="resume-item">
       <div class="item-head">
-        <h3>{{ with .url }}<a href="{{ . }}">{{ end }}{{ .heading }}{{ if .url }}</a>{{ end }}</h3>
+        <h3>{{ with .url }}<a href="{{ . }}"{{ if partial "is-external.html" . }} target="_blank" rel="noopener"{{ end }}>{{ end }}{{ .heading }}{{ with .url }}{{ if partial "is-external.html" . }}{{ partial "new-tab-hint.html" . }}{{ end }}</a>{{ end }}</h3>
         {{- with .location }}
         <span class="item-location">{{ . }}</span>
         {{- end }}

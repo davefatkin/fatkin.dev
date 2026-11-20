@@ -1,7 +1,9 @@
-{{- /* Links to files in the page's own folder resolve (and publish) like images do. */ -}}
+{{- /* Links to files in the page's own folder resolve (and publish) like images do.
+     Links to other sites open in a new tab. */ -}}
 {{- $href := .Destination -}}
 {{- with .Page.Resources.Get .Destination -}}
   {{- $href = .RelPermalink -}}
 {{- end -}}
-<a href="{{ $href | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text }}</a>
+{{- $ext := partial "is-external.html" $href -}}
+<a href="{{ $href | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $ext }} target="_blank" rel="noopener"{{ end }}>{{ .Text }}{{ if $ext }}{{ partial "new-tab-hint.html" . }}{{ end }}</a>
 {{- /* trim */ -}}

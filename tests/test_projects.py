@@ -26,7 +26,7 @@ class Projects(unittest.TestCase):
 
     def test_buttons(self):
         a = page(self.s, "/projects/einvault/").find("ul", class_="buttons").find_all("a")
-        self.assertEqual([x.text() for x in a], ["View on GitHub", "Try the demo"])
+        self.assertEqual([x.text() for x in a], ["View on GitHub (opens in a new tab)", "Try the demo (opens in a new tab)"])
         self.assertEqual([x.attrs["href"] for x in a], ["https://github.com/davefatkin/einvault", "https://demo.example.org/"])
         self.assertIn("button-primary", a[0].attrs["class"].split())
         self.assertIn("button-secondary", a[1].attrs["class"].split())

@@ -77,7 +77,7 @@ class Images(unittest.TestCase):
         links = {a.text(): a.attrs["href"] for a in self.d.find("div", class_="prose").find_all("a")}
         self.assertEqual(links["The notes"], POST + "notes.pdf")
         self.assertTrue(self.published(POST + "notes.pdf"))
-        self.assertEqual(links["an outside link"], "https://example.org/")
+        self.assertEqual(links["an outside link (opens in a new tab)"], "https://example.org/")
 
     def test_svg_feature_falls_back_for_sharing(self):
         d = page(self.s, "/writing/older-3/")

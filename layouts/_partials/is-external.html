@@ -1,0 +1,4 @@
+{{- /* True for http(s) links to other sites; these open in a new tab. */ -}}
+{{- $u := urls.Parse (string .) -}}
+{{- $site := urls.Parse site.BaseURL -}}
+{{- return (and (in (slice "http" "https") $u.Scheme) (ne $u.Host $site.Host)) -}}

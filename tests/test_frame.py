@@ -75,10 +75,11 @@ class Frame(unittest.TestCase):
     def test_footer_links(self):
         f = page(self.s, "/").find("footer")
         got = {a.attrs["aria-label"]: a.attrs["href"] for a in f.find_all("a")}
-        self.assertEqual(got, {"Bluesky": "https://bsky.app/profile/fatkin.dev", "GitHub": "https://github.com/davefatkin",
-                               "LinkedIn": "https://www.linkedin.com/in/davefatkin/"})
+        self.assertEqual(got, {"Bluesky (opens in a new tab)": "https://bsky.app/profile/fatkin.dev",
+                               "GitHub (opens in a new tab)": "https://github.com/davefatkin",
+                               "LinkedIn (opens in a new tab)": "https://www.linkedin.com/in/davefatkin/"})
         for a in f.find_all("a"):
-            self.assertEqual(a.attrs.get("rel"), "me")
+            self.assertIn("me", a.attrs.get("rel").split())
         self.assertEqual(f.find("ul").attrs.get("aria-label"), "Elsewhere")
 
     def test_svgs_hidden(self):

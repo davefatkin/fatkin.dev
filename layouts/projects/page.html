@@ -23,7 +23,8 @@
   <ul class="buttons" role="list">
     {{- range $i, $l := . }}
     {{- $icon := cond (eq $l.kind "github") "github" "external" }}
-    <li><a class="button {{ cond (eq $i 0) "button-primary" "button-secondary" }}" href="{{ $l.url }}">{{ partial "icon.html" (dict "name" $icon) }}{{ $l.label }}</a></li>
+    {{- $ext := partial "is-external.html" $l.url }}
+    <li><a class="button {{ cond (eq $i 0) "button-primary" "button-secondary" }}" href="{{ $l.url }}"{{ if $ext }} target="_blank" rel="noopener"{{ end }}>{{ partial "icon.html" (dict "name" $icon) }}{{ $l.label }}{{ if $ext }}{{ partial "new-tab-hint.html" . }}{{ end }}</a></li>
     {{- end }}
   </ul>
   {{- end }}

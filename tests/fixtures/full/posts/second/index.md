@@ -15,3 +15,5 @@ Body of the second post.
 ![A small logo](logo.svg)
 
 [The notes](notes.pdf) and [an outside link](https://example.org/).
+
+[An absolute internal link](https://fatkin.dev/about/) and [mail](mailto:fixture@example.org).
