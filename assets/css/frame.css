@@ -252,6 +252,9 @@ html[data-theme="dark"] .theme-toggle [data-icon="sun"] {
 /* Icon buttons in the header and footer: a pink circle on hover and focus. */
 .theme-toggle,
 .elsewhere a {
+  /* The circle is 36px inside the 44px tap target. */
+  padding: 4px;
+  background-clip: content-box;
   border-radius: 50%;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
@@ -260,6 +263,6 @@ html[data-theme="dark"] .theme-toggle [data-icon="sun"] {
 .theme-toggle:focus-visible,
 .elsewhere a:hover,
 .elsewhere a:focus-visible {
-  background: var(--accent);
+  background-color: var(--accent);
   color: var(--on-accent);
 }

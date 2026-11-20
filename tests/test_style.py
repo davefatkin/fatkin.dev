@@ -58,7 +58,12 @@ class Style(unittest.TestCase):
         for sel in (".theme-toggle:hover", ".elsewhere a:hover", ".theme-toggle:focus-visible", ".elsewhere a:focus-visible"):
             self.assertIn(sel, css)
         rule = css.split(".elsewhere a:focus-visible{", 1)[1].split("}", 1)[0]
-        self.assertIn("background:var(--accent)", rule)
+        self.assertIn("background-color:var(--accent)", rule)
+        # A 36px circle inside the 44px tap target: 4px of padding, background
+        # clipped to the content box.
+        base = css.split(".theme-toggle,.elsewhere a{", 1)[1].split("}", 1)[0]
+        self.assertIn("padding:4px", base)
+        self.assertIn("background-clip:content-box", base)
         self.assertIn("color:var(--on-accent)", rule)
         tokens = (REPO / "assets/css/tokens.css").read_text()
         self.assertEqual(tokens.count("--on-accent:"), 3)  # light, dark (toggle), dark (system)
