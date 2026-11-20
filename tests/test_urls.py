@@ -44,14 +44,16 @@ class Urls(unittest.TestCase):
     def test_reserved_slug_collision_fails(self):
         self.assertIn("Duplicate target paths", build_fails("bad-slug"))
 
-    def test_no_reserved_slugs_in_content(self):
-        reserved = {"about", "writing", "projects", "resume", "cv", "tag", "content", "fonts", "images", "css", "js"}
-        for f in (REPO / "content/posts").glob("*.md"):
-            m = re.search(r"^slug:\s*(\S+)", f.read_text(), re.M)
-            self.assertNotIn(m.group(1) if m else f.stem, reserved, f)
+    def test_reserved_slugs_fail_without_path_warnings(self):
+        # CMS commits reach the server build without these tests, so the guard lives in the templates.
+        for fixture, slug in [("bad-slug", "about"), ("bad-slug-cv", "cv"), ("bad-slug-tag", "tag")]:
+            r = hugo("--contentDir", f"tests/fixtures/{fixture}", "--destination", f"tmp/test/plain-{fixture}")
+            out = r.stdout + r.stderr
+            self.assertNotEqual(r.returncode, 0, fixture)
+            self.assertIn(f'slug "{slug}" is reserved', out, fixture)
 
     def test_production_build(self):
-        r = hugo("--minify", "--gc", "--panicOnWarning", "--destination", "tmp/prod", "--cleanDestinationDir")
+        r = hugo("--minify", "--gc", "--printPathWarnings", "--panicOnWarning", "--destination", "tmp/prod", "--cleanDestinationDir")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(list((REPO / "tmp/prod").rglob("*.json")), [])
 

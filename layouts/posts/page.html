@@ -1,4 +1,10 @@
 {{ define "main" }}
+{{- /* Posts live at the site root (Ghost URLs), so they must not take a page's or folder's name. */ -}}
+{{- $reserved := slice "about" "writing" "projects" "resume" "cv" "tag" "content" "fonts" "images" "css" "js" -}}
+{{- $segment := strings.Trim .RelPermalink "/" -}}
+{{- if in $reserved $segment -}}
+  {{- errorf "%s: slug %q is reserved; it would replace /%s/" .File.Path $segment $segment -}}
+{{- end -}}
 {{- if and .Params.image (not .Params.image_alt) -}}
   {{- errorf "%s: image is set but image_alt is empty" .File.Path -}}
 {{- end -}}
