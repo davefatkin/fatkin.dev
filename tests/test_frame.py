@@ -80,6 +80,26 @@ class Frame(unittest.TestCase):
         self.assertIsNotNone(script)
         self.assertLess(len("".join(c for c in script.children if isinstance(c, str))), 300)
 
+    def test_back_to_top_on_reading_pages(self):
+        for url in ["/writing/ein-made-me-do-it/", "/projects/einvault/", "/about/"]:
+            d = page(self.s, url)
+            link = d.find("footer").find("a", class_="to-top")
+            self.assertIsNotNone(link, url)
+            self.assertEqual(link.attrs["href"], "#top", url)
+            self.assertEqual(link.text(), "Back to top", url)
+            target = d.find(id="top")
+            self.assertIsNotNone(target, url)
+            self.assertEqual(target.tag, "header", url)
+            self.assertEqual(target.attrs.get("tabindex"), "-1", url)
+
+    def test_no_back_to_top_on_short_list_pages(self):
+        for url in ["/", "/writing/", "/projects/", "/tag/personal/"]:
+            self.assertIsNone(page(self.s, url).find("footer").find("a", class_="to-top"), url)
+
+    def test_smooth_scroll_only_without_reduced_motion(self):
+        css = next(self.s.glob("css/site.min.*.css")).read_text()
+        self.assertRegex(css, r"@media ?\(prefers-reduced-motion:no-preference\)\{html\{scroll-behavior:smooth\}\}")
+
     def test_footer_links(self):
         f = page(self.s, "/").find("footer")
         got = {a.attrs["aria-label"]: a.attrs["href"] for a in f.find_all("a")}

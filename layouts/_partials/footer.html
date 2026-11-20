@@ -2,6 +2,9 @@
   <div class="wrap">
   <div class="footer-inner">
     <span>fatkin.dev</span>
+    {{- if eq .Kind "page" }}
+    <a class="to-top" href="#top">Back to top{{ partial "icon.html" (dict "name" "arrow-up") }}</a>
+    {{- end }}
     <ul class="elsewhere" aria-label="Elsewhere" role="list">
       {{- with site.Params.social }}
       <li><a href="{{ .bluesky }}" aria-label="Bluesky (opens in a new tab)" rel="me noopener" target="_blank">{{ partial "icon.html" (dict "name" "bluesky") }}</a></li>

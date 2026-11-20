@@ -24,6 +24,7 @@
   transform: none;
 }
 
+#top:focus,
 main:focus {
   outline: none;
 }
@@ -210,4 +211,23 @@ html:not(.js) .theme-toggle {
 .elsewhere .icon {
   width: 20px;
   height: 20px;
+}
+
+/* Back to top, in the footer of reading pages. */
+.to-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.to-top:hover {
+  text-decoration-line: underline;
+}
+
+.to-top .icon {
+  width: 16px;
+  height: 16px;
 }
