@@ -124,6 +124,12 @@ class AdminConfig(unittest.TestCase):
         for f in files:
             self.assertEqual((f.get("media_folder"), f.get("public_folder")), ("", ""), f["file"])
 
+    def test_page_bodies_are_optional(self):
+        # content/posts/_index.md has no body; a required body blocks saving its title.
+        for f in collection("pages")["files"]:
+            body = next(x for x in f["fields"] if x["name"] == "body")
+            self.assertIs(body.get("required"), False, f["file"])
+
     def test_slugs_are_ascii(self):
         self.assertEqual(config()["slug"], {"encoding": "ascii", "clean_accents": True, "lowercase": True})
 

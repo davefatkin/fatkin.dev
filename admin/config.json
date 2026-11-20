@@ -274,7 +274,8 @@
               "modes": [
                 "rich_text",
                 "raw"
-              ]
+              ],
+              "required": false
             }
           ]
         },
@@ -297,7 +298,8 @@
               "modes": [
                 "rich_text",
                 "raw"
-              ]
+              ],
+              "required": false
             }
           ]
         },
@@ -320,7 +322,8 @@
               "modes": [
                 "rich_text",
                 "raw"
-              ]
+              ],
+              "required": false
             }
           ]
         },
@@ -343,7 +346,8 @@
               "modes": [
                 "rich_text",
                 "raw"
-              ]
+              ],
+              "required": false
             }
           ]
         }
