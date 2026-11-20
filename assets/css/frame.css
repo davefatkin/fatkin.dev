@@ -166,13 +166,29 @@ html:not(.js) .theme-toggle {
   height: 20px;
 }
 
-.theme-toggle [data-icon="sun"],
-.theme-toggle[data-current="dark"] [data-icon="moon"] {
+/* The icon offers the other theme: moon in light, sun in dark. It follows the
+   same state as the page colors (data-theme, else the system setting), which
+   the inline head script sets before the first paint, so it never flashes. */
+.theme-toggle [data-icon="sun"] {
   display: none;
 }
 
-.theme-toggle[data-current="dark"] [data-icon="sun"] {
+html[data-theme="dark"] .theme-toggle [data-icon="moon"] {
+  display: none;
+}
+
+html[data-theme="dark"] .theme-toggle [data-icon="sun"] {
   display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .theme-toggle [data-icon="moon"] {
+    display: none;
+  }
+
+  html:not([data-theme="light"]) .theme-toggle [data-icon="sun"] {
+    display: block;
+  }
 }
 
 .site-footer {

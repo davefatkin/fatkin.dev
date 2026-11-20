@@ -24,7 +24,6 @@
 
   function render() {
     var now = current();
-    button.dataset.current = now;
     button.setAttribute("aria-label", "Switch to " + (now === "dark" ? "light" : "dark") + " theme");
   }
 

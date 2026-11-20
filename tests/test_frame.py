@@ -74,6 +74,14 @@ class Frame(unittest.TestCase):
         css = next(self.s.glob("css/site.min.*.css")).read_text()
         self.assertRegex(css, r"html:not\(\.js\) \.theme-toggle\{visibility:hidden\}")
 
+    def test_toggle_icon_set_by_css_before_scripts(self):
+        # The icon follows the theme the head script already set, so dark mode
+        # shows the sun from the first paint instead of flashing the moon.
+        css = next(self.s.glob("css/site.min.*.css")).read_text()
+        self.assertIn("html[data-theme=dark] .theme-toggle [data-icon=sun]{display:block}", css)
+        self.assertRegex(css, r"@media ?\(prefers-color-scheme:dark\)\{html:not\(\[data-theme=light\]\) \.theme-toggle \[data-icon=moon\]\{display:none\}")
+        self.assertNotIn("data-current", css)
+
     def test_inline_theme_script_small(self):
         head = page(self.s, "/").find("head")
         script = head.find("script")
