@@ -1,0 +1,14 @@
+{{- /* Cleaned resume HTML (see clean-html.html) to Markdown. */ -}}
+{{- $s := string . -}}
+{{- $s = replaceRE `(?s)<(strong|b)>(.*?)</(strong|b)>` "**$2**" $s -}}
+{{- $s = replaceRE `(?s)<(em|i)>(.*?)</(em|i)>` "*$2*" $s -}}
+{{- $s = replaceRE `(?s)<a href="([^"]*)">(.*?)</a>` "[$2]($1)" $s -}}
+{{- $s = replaceRE `<br>` "\n" $s -}}
+{{- $s = replaceRE `(?s)<li>(.*?)</li>` "- $1\n" $s -}}
+{{- $s = replaceRE `</?(ul|ol)>` "\n\n" $s -}}
+{{- $s = replaceRE `(?s)<p>(.*?)</p>` "\n\n$1\n\n" $s -}}
+{{- $s = replaceRE `<[^>]+>` "" $s -}}
+{{- $s = htmlUnescape $s -}}
+{{- $s = replaceRE `[ \t]+\n` "\n" $s -}}
+{{- $s = replaceRE `\n{3,}` "\n\n" $s -}}
+{{- return strings.TrimSpace $s -}}

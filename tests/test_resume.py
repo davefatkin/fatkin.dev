@@ -3,6 +3,34 @@ import unittest
 from support import build, build_fails, page
 
 
+MD_START = """# Fixture Person
+
+Engineering manager
+
+Springfield, IL · [fixture@example.org](mailto:fixture@example.org) · [example.org](https://example.org) · [github.com/fixture](https://github.com/fixture)
+
+## Summary
+
+Builds teams and tools.
+
+## Experience
+
+### [Acme](https://acme.example.org)
+
+Remote
+
+**Engineering manager**, January 2024 to November 2026
+
+Lead.
+
+- Did a thing.
+
+**Developer**, February 2019 to December 2023
+
+- Earlier thing.
+"""
+
+
 class Resume(unittest.TestCase):
     def setUp(self):
         self.s = build("full")
@@ -105,13 +133,18 @@ class Resume(unittest.TestCase):
             if f.is_file():
                 self.assertNotIn(b"555 0100", f.read_bytes(), f)
 
-    def test_text_downloads_clean(self):
+    def test_markdown_download(self):
         md = (self.s / "resume/dave-fatkin-resume.md").read_text()
+        self.assertTrue(md.startswith(MD_START), md[:900])
+        self.assertIn("\n## Awards\n\n### Best fixture\n\n**Test Society**\n\nFor testing.\n", md)
+        self.assertIn("\n### Languages\n\nGo, Python\n", md)
+        self.assertIn("\n### Beta\n\nSt. Joseph, MI\n\n**Web programmer**, May 2013 to May 2014\n\nFront end work.\n", md)
+        self.assertTrue(md.rstrip("\n").endswith("Updated January 2027 · https://fatkin.dev/resume/"), md[-200:])
+        for bad in ("<", "data-resume", "555 0100", "Secret Corp", "French", "\u2013", "\u2014", "\n\n\n"):
+            self.assertNotIn(bad, md, bad)
+
+    def test_text_downloads_clean(self):
         txt = (self.s / "resume/dave-fatkin-resume.txt").read_text()
-        self.assertTrue(md.startswith("# Dave Fatkin\n"), md)
-        self.assertIn("Updated January 2027", md)
-        self.assertIn("https://fatkin.dev/resume/", md)
-        self.assertTrue(txt.startswith("Dave Fatkin\n"), txt)
         self.assertIn("https://fatkin.dev/resume/", txt)
         self.assertNotRegex(txt, r"[#<>*_`]")
         self.assertTrue(all(len(line) <= 80 for line in txt.splitlines()))
