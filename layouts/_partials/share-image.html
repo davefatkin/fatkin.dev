@@ -4,8 +4,9 @@
   {{- $res := $.Resources.Get . -}}
   {{- if partial "processable.html" $res -}}
     {{- $img = (($res.Filter images.AutoOrient).Fill "1200x630 jpg q85 Center").Permalink -}}
-  {{- else -}}
+  {{- else if and (not $res) (findRE `(?i)\.(jpe?g|png|webp)$` .) -}}
     {{- $img = partial "image-url.html" (dict "page" $ "src" . "absolute" true) -}}
   {{- end -}}
+  {{- /* SVG, GIF and anything else keep the default card: link previews cannot show them. */ -}}
 {{- end -}}
 {{- return $img -}}

@@ -55,6 +55,17 @@ class Projects(unittest.TestCase):
         self.assertEqual([i.attrs["value"] for i in items], ["1", "2", "3"])
         self.assertEqual(items[1].find("span", class_="track-sub").text(), "Services and hosts at home.")
 
+    def test_projects_intro(self):
+        d = page(self.s, "/projects/")
+        intro = d.find("div", class_="intro")
+        self.assertEqual(intro.find("del").text(), "strike")
+        main = d.find("main")
+        kids = [c for c in main.find("div", class_="listing").children if not isinstance(c, str)]
+        self.assertEqual([c.tag for c in kids[:3]], ["h1", "div", "ol"])
+
+    def test_writing_without_intro_has_no_empty_div(self):
+        self.assertIsNone(page(self.s, "/writing/").find("div", class_="intro"))
+
     def test_project_image_without_alt_fails(self):
         self.assertIn("image_alt", build_fails("bad-project-alt"))
 

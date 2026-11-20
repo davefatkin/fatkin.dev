@@ -2,6 +2,8 @@
 title: Older three
 date: 2025-10-01
 summary: Older post three.
+image: logo.svg
+image_alt: A white logo
 ---
 Older body.
 

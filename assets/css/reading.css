@@ -29,10 +29,30 @@
   color: inherit;
 }
 
+/* Teal behind the feature image, so a white logo on a transparent
+   background stays visible on white pages. */
 .feature {
   display: block;
   margin: 0 0 1.5rem;
   border-radius: 4px;
+  background: var(--teal);
+}
+
+.feature[src$=".svg"] {
+  width: 100%;
+  max-height: 16rem;
+  padding: 2rem;
+  object-fit: contain;
+}
+
+.listing .intro {
+  margin: 0 0 1.5rem;
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+.listing .intro p {
+  margin: 0;
 }
 
 /* Long URLs and inline code wrap instead of widening the page. */

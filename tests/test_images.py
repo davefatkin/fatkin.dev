@@ -71,6 +71,17 @@ class Images(unittest.TestCase):
         self.assertTrue(self.published(POST + "notes.pdf"))
         self.assertEqual(links["an outside link"], "https://example.org/")
 
+    def test_svg_feature_falls_back_for_sharing(self):
+        d = page(self.s, "/writing/older-3/")
+        self.assertEqual(d.find("meta", property="og:image").attrs["content"], "https://fatkin.dev/images/share.png")
+        self.assertEqual(d.find("img", class_="feature").attrs["src"], "/writing/older-3/logo.svg")
+
+    def test_feature_image_has_backdrop(self):
+        css = next((self.s / "css").glob("site.min.*.css")).read_text()
+        rule = re.search(r"\.feature\{([^}]*)\}", css)
+        self.assertIsNotNone(rule)
+        self.assertIn("background", rule.group(1))
+
     def test_non_bundle_image_unchanged(self):
         img = page(self.s, "/about/").find("main").find("img")
         self.assertEqual(img.attrs["src"], "/content/images/ein.jpg")
