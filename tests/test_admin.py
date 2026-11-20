@@ -82,6 +82,13 @@ class AdminConfig(unittest.TestCase):
         for p in sorted(REPO.glob("content/posts/*/index.md")) + sorted(REPO.glob("content/projects/*/index.md")):
             self.assertRegex(front_matter(p), r"(?m)^draft: (true|false)$", p)
 
+    def test_posts_require_cover_and_alt(self):
+        # Sveltia cannot require the alt only when a cover is set, and a cover
+        # without alt fails the whole site build, so posts need both.
+        f = fields("posts")
+        for name in ("image", "image_alt"):
+            self.assertIsNot(f[name].get("required", True), False, name)
+
     def test_collections_are_bundles(self):
         for name, folder in (("posts", "content/posts"), ("projects", "content/projects")):
             c = collection(name)

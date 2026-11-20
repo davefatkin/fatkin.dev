@@ -84,14 +84,13 @@
           "name": "image",
           "label": "Cover image",
           "widget": "image",
-          "required": false
+          "hint": "Shown at the top of the post and on link previews."
         },
         {
           "name": "image_alt",
           "label": "Cover alt text",
           "widget": "string",
-          "required": false,
-          "hint": "Required when there is a cover image. Describe what the image shows."
+          "hint": "Describe what the cover shows, for people who cannot see it."
         },
         {
           "name": "image_anchor",
