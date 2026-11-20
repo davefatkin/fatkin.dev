@@ -55,7 +55,7 @@
 .tracks li {
   display: list-item;
   position: relative;
-  padding: 0.25rem 0 0.6rem 2rem;
+  padding: 0 0 0.6rem 2rem;
   border-bottom: 1px solid var(--line);
 }
 
@@ -63,18 +63,17 @@
   content: attr(value);
   position: absolute;
   left: 0;
-  top: 0.25rem;
-  line-height: 44px;
+  top: 0.7rem;
   font-family: var(--font-display);
   font-weight: 600;
   color: var(--accent);
 }
 
-/* The title link fills the row width and is at least 44px tall. */
+/* The title link fills the row width; its padding keeps one line at least
+   44px tall, and a title that wraps grows the link instead of overlapping. */
 .tracks a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
+  display: block;
+  padding: 0.7rem 0;
   text-decoration: none;
   font-weight: 500;
 }
@@ -86,7 +85,7 @@
 
 .track-sub {
   display: block;
-  margin-top: -0.4rem;
+  margin-top: -0.5rem;
   font-size: 0.875rem;
   color: var(--fg-muted);
 }
