@@ -88,6 +88,17 @@ class Posts(unittest.TestCase):
         self.assertIn("hotlink.md", build_fails("bad-remote-image"))
         self.assertIn("remote-feature.md", build_fails("bad-remote-feature"))
 
+    def test_image_name_with_space_is_processed(self):
+        # The admin writes a file named "My photo.png" as My%20photo.png.
+        img = page(build("space-name"), "/writing/spaced/").find("div", class_="prose").find("img")
+        self.assertIn("srcset", img.attrs)
+        self.assertTrue(img.attrs["src"].endswith(".webp"), img.attrs["src"])
+
+    def test_missing_bundle_image_fails(self):
+        out = build_fails("bad-missing-image")
+        self.assertIn("gone/index.md", out)
+        self.assertIn("missing.png", out)
+
     def test_markdown_image_without_alt_fails(self):
         self.assertIn("no-alt.md", build_fails("bad-md-alt"))
 

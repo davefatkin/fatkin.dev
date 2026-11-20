@@ -1,3 +1,12 @@
 {{- partial "check-image.html" (dict "page" .Page "src" .Destination "alt" .PlainText) -}}
-{{ partial "responsive-image.html" (dict "page" .Page "src" .Destination "alt" .PlainText "title" .Title "lazy" true) }}
+{{- /* A relative path names a file in the page's folder; decode it (the admin writes spaces as %20) and insist it exists. */ -}}
+{{- $src := .Destination -}}
+{{- $u := urls.Parse .Destination -}}
+{{- if and (not $u.Scheme) (not $u.Host) (not (hasPrefix $u.Path "/")) -}}
+  {{- $src = $u.Path -}}
+  {{- if not (.Page.Resources.Get $src) -}}
+    {{- errorf "%s: image %s is not in the page's folder" .Page.File.Path .Destination -}}
+  {{- end -}}
+{{- end -}}
+{{ partial "responsive-image.html" (dict "page" .Page "src" $src "alt" .PlainText "title" .Title "lazy" true) }}
 {{- /* trim */ -}}
