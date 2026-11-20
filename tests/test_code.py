@@ -44,12 +44,14 @@ class CodeBlocks(unittest.TestCase):
 
 
     def test_inline_code_wraps_cleanly(self):
-        # Each wrapped piece of inline code gets its own padding (Safari otherwise
-        # draws the continuation outside the text column).
+        # Inline code is its own small box: short code moves to the next line
+        # whole, long code wraps inside its box, and nothing hangs outside the
+        # text column (Firefox drew split fragments past the left edge).
         css = next(build("full").glob("css/site.min.*.css")).read_text()
         rule = css.split(".prose :not(pre)>code{", 1)[1].split("}", 1)[0]
-        self.assertIn("-webkit-box-decoration-break:clone", rule)
-        self.assertIn("box-decoration-break:clone", rule.replace("-webkit-box-decoration-break:clone", ""))
+        for decl in ("display:inline-block", "max-width:100%", "overflow-wrap:anywhere"):
+            self.assertIn(decl, rule)
+        self.assertNotIn("box-decoration-break", rule)
 
 if __name__ == "__main__":
     unittest.main()

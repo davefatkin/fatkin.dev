@@ -129,10 +129,12 @@
   border-radius: 3px;
   background: var(--line);
   font-size: 0.875em;
-  /* When it wraps, each line's piece gets its own padding and corners
-     (Safari otherwise draws the continuation outside the text column). */
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+  /* Its own small box: short code moves to the next line whole, long code
+     wraps inside the box, and no split piece can hang outside the column
+     (Firefox drew wrapped fragments past the left edge). */
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .prose pre {
