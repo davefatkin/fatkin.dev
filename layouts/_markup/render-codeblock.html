@@ -1,0 +1,9 @@
+{{- $lang := lower .Type -}}
+{{- $label := partial "code-label.html" $lang -}}
+<div class="code"{{ with $lang }} data-lang="{{ . }}"{{ end }}>
+  {{- with $label }}
+  <div class="code-head"><span class="code-lang">{{ . }}</span></div>
+  {{- end }}
+  {{ (transform.HighlightCodeBlock .).Wrapped }}
+</div>
+{{- /* trim */ -}}

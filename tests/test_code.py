@@ -1,0 +1,40 @@
+import unittest
+
+from support import build, page
+
+
+def blocks(doc):
+    return doc.find("main").find_all("div", class_="code")
+
+
+class CodeBlocks(unittest.TestCase):
+    def setUp(self):
+        self.s = build("full")
+
+    def test_language_label(self):
+        b = blocks(page(self.s, "/self-hosting-my-way-out-of-discord/"))
+        self.assertEqual(len(b), 1)
+        self.assertEqual(b[0].attrs["data-lang"], "yaml")
+        self.assertEqual(b[0].find("div", class_="code-head").find("span", class_="code-lang").text(), "YAML")
+        pre = b[0].find("pre", class_="chroma")
+        self.assertEqual(pre.attrs.get("tabindex"), "0")
+        self.assertTrue(pre.find("span", class_="nt") or pre.find("span", class_="l"))
+
+    def test_label_names(self):
+        labels = [x.find("span", class_="code-lang") for x in blocks(page(self.s, "/older-1/"))]
+        self.assertEqual([x.text() if x else None for x in labels], ["Svelte", None, "Shell"])
+
+    def test_no_language(self):
+        b = blocks(page(self.s, "/no-tags/"))
+        self.assertEqual(len(b), 1)
+        self.assertIsNone(b[0].find("span", class_="code-lang"))
+        self.assertEqual(b[0].find("pre").text(), "plain block with no language")
+
+    def test_copy_button_not_in_html(self):
+        # The copy button needs JavaScript, so the script adds it; the HTML never ships a dead button.
+        for url in ("/self-hosting-my-way-out-of-discord/", "/no-tags/"):
+            self.assertIsNone(page(self.s, url).find("button", class_="code-copy"), url)
+
+
+if __name__ == "__main__":
+    unittest.main()

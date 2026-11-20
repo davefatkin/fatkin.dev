@@ -62,7 +62,7 @@ class Frame(unittest.TestCase):
             ext = [x for x in scripts if "src" in x.attrs]
             self.assertEqual(len(inline), 1, url)
             self.assertEqual(len(ext), 1, url)
-            self.assertRegex(ext[0].attrs["src"], r"^/js/theme\.min\.[0-9a-f]{64}\.js$")
+            self.assertRegex(ext[0].attrs["src"], r"^/js/site\.min\.[0-9a-f]{64}\.js$")
             self.assertIn("defer", ext[0].attrs)
             self.assertTrue(ext[0].attrs.get("integrity"))
 

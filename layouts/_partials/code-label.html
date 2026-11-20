@@ -1,0 +1,16 @@
+{{- /* Display name for a code fence language. Empty for plain text. */ -}}
+{{- $names := dict
+  "bash" "Shell" "sh" "Shell" "shell" "Shell" "zsh" "Shell" "console" "Terminal"
+  "js" "JavaScript" "javascript" "JavaScript" "ts" "TypeScript" "typescript" "TypeScript"
+  "py" "Python" "python" "Python" "go" "Go" "golang" "Go" "rs" "Rust" "rust" "Rust"
+  "yaml" "YAML" "yml" "YAML" "json" "JSON" "toml" "TOML" "ini" "INI" "xml" "XML"
+  "html" "HTML" "css" "CSS" "sql" "SQL" "md" "Markdown" "markdown" "Markdown"
+  "dockerfile" "Dockerfile" "docker" "Dockerfile" "caddyfile" "Caddyfile" "nginx" "Nginx"
+  "diff" "Diff" "powershell" "PowerShell" "ps1" "PowerShell" "csharp" "C#" "cs" "C#"
+  "cpp" "C++" "c" "C" "php" "PHP" "graphql" "GraphQL" "hcl" "HCL" "terraform" "Terraform"
+-}}
+{{- $label := "" -}}
+{{- if not (in (slice "" "text" "txt" "plaintext" "plain") .) -}}
+  {{- $label = index $names . | default (strings.FirstUpper .) -}}
+{{- end -}}
+{{- return $label -}}

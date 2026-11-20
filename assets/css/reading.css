@@ -86,6 +86,51 @@
   overflow-x: auto;
 }
 
+/* Code block frame: language label and copy button above the code. */
+.code {
+  --accent: var(--pink-on-teal);
+  margin: 0 0 1.1rem;
+  border-radius: 4px;
+  background: var(--code-bg);
+  color: var(--code-fg);
+}
+
+.prose .code pre {
+  margin: 0;
+  background: transparent;
+}
+
+.code-head {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-left: 1rem;
+  border-bottom: 1px solid var(--rule-on-teal);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  color: var(--paper-muted);
+}
+
+.code-copy {
+  margin-left: auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 0;
+  background: transparent;
+  color: var(--code-fg);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.code-copy:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--pink-on-teal);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
 .prose pre code {
   background: none;
   padding: 0;

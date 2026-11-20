@@ -11,7 +11,7 @@
 {{ block "main" . }}{{ end }}
 </main>
 {{ partial "footer.html" . }}
-{{ $js := resources.Get "js/theme.js" | minify | fingerprint -}}
+{{ $js := resources.Get "js/site.js" | minify | fingerprint -}}
 <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
 </body>
 </html>
