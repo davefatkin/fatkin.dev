@@ -1,6 +1,7 @@
+import re
 import unittest
 
-from support import build, page
+from support import REPO, build, page
 
 
 class Home(unittest.TestCase):
@@ -38,6 +39,15 @@ class Home(unittest.TestCase):
     def test_index_links(self):
         self.assertEqual(self.side("Side A: building").find("a", href="/projects/").text(), "All projects")
         self.assertEqual(self.side("Side B: writing").find("a", href="/writing/").text(), "All writing")
+
+    def test_track_numbers_drawn_from_value(self):
+        # counter(list-item) ignored value="3" in Chromium at phone width and drew "2".
+        css = (REPO / "assets/css/home.css").read_text()
+        rule = re.search(r"\.tracks li::before\s*{([^}]*)}", css).group(1)
+        self.assertIn("content: attr(value)", rule)
+        self.assertNotIn("counter(", css)
+        for li in self.d.find_all("li", value=True):
+            self.assertRegex(li.attrs["value"], r"^[1-9][0-9]*$")
 
     def test_lists_are_lists(self):
         ols = self.d.find_all("ol")

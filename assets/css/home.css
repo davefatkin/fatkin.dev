@@ -51,25 +51,30 @@
   line-height: 1.4;
 }
 
-/* Keep display: list-item so counter(list-item) honors the value attribute. */
+/* The number is drawn from the li value attribute; the ol keeps list semantics. */
 .tracks li {
   display: list-item;
   position: relative;
-  padding: 0.7rem 0 0.7rem 2rem;
+  padding: 0.25rem 0 0.6rem 2rem;
   border-bottom: 1px solid var(--line);
 }
 
 .tracks li::before {
-  content: counter(list-item);
+  content: attr(value);
   position: absolute;
   left: 0;
-  top: 0.7rem;
+  top: 0.25rem;
+  line-height: 44px;
   font-family: var(--font-display);
   font-weight: 600;
   color: var(--accent);
 }
 
+/* The title link fills the row width and is at least 44px tall. */
 .tracks a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   text-decoration: none;
   font-weight: 500;
 }
@@ -81,6 +86,7 @@
 
 .track-sub {
   display: block;
+  margin-top: -0.4rem;
   font-size: 0.875rem;
   color: var(--fg-muted);
 }
@@ -89,4 +95,10 @@
   margin: 0.75rem 0 0;
   font-family: var(--font-sans);
   font-size: 0.9375rem;
+}
+
+.more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
