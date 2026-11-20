@@ -13,7 +13,10 @@
       {{- if partial "is-external.html" .url -}}
         {{- $who = $who | append (printf `<a href="%s" target="_blank" rel="noopener">%s<span class="visually-hidden"> (opens in a new tab)</span></a>` (htmlEscape .url) (htmlEscape .text)) -}}
       {{- else -}}
-        {{- $who = $who | append (printf `<a href="%s">%s</a>` (htmlEscape .url) (htmlEscape .text)) -}}
+        {{- $link := printf `<a href="%s">%s</a>` (htmlEscape .url) (htmlEscape .text) -}}
+        {{- /* Cloudflare's email obfuscation would show "[email protected]" until its script runs. */ -}}
+        {{- if hasPrefix .url "mailto:" }}{{ $link = printf `<!--email_off-->%s<!--/email_off-->` $link }}{{ end -}}
+        {{- $who = $who | append $link -}}
       {{- end -}}
     {{- else -}}
       {{- $who = $who | append (htmlEscape .text) -}}

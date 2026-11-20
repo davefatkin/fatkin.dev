@@ -36,6 +36,12 @@ class Resume(unittest.TestCase):
         self.s = build("full")
         self.d = page(self.s, "/resume/")
 
+
+    def test_email_skips_cloudflare_obfuscation(self):
+        # Cloudflare would rewrite the address to "[email protected]" and swap it
+        # back with a script after load, so the email visibly flashes.
+        html = (self.s / "resume/index.html").read_text()
+        self.assertIn('<!--email_off--><a href="mailto:fixture@example.org">fixture@example.org</a><!--/email_off-->', html)
     def item(self, heading):
         return next(a for a in self.d.find("main").find_all("article", class_="resume-item")
                     if a.find("h3").text().removesuffix(" (opens in a new tab)") == heading)
