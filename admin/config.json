@@ -84,7 +84,8 @@
           "name": "image",
           "label": "Cover image",
           "widget": "image",
-          "hint": "Shown at the top of the post and on link previews."
+          "hint": "Shown at the top of the post and on link previews.",
+          "choose_url": false
         },
         {
           "name": "image_alt",
@@ -223,7 +224,8 @@
           "name": "image",
           "label": "Cover image",
           "widget": "image",
-          "required": false
+          "required": false,
+          "choose_url": false
         },
         {
           "name": "image_alt",
@@ -272,7 +274,8 @@
               "label": "Portrait",
               "widget": "image",
               "required": false,
-              "hint": "Shown round beside the opening paragraph. Square works best."
+              "hint": "Shown round beside the opening paragraph. Square works best.",
+              "choose_url": false
             },
             {
               "name": "portrait_alt",

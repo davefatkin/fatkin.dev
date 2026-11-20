@@ -131,6 +131,18 @@ class AdminConfig(unittest.TestCase):
         for f in bodies:
             self.assertEqual(f.get("modes"), ["raw", "rich_text"])
 
+    def test_image_fields_upload_only(self):
+        # The build rejects images hosted elsewhere, so the admin must not
+        # offer picking one by URL.
+        imgs = []
+        for c in config()["collections"]:
+            for f in c.get("fields", []) + [x for fl in c.get("files", []) for x in fl["fields"]]:
+                if f.get("widget") == "image":
+                    imgs.append(f)
+        self.assertGreaterEqual(len(imgs), 3)
+        for f in imgs:
+            self.assertIs(f.get("choose_url"), False, f["name"])
+
     def test_commit_messages_are_plain(self):
         msgs = config()["backend"]["commit_messages"]
         self.assertLessEqual({"create", "update", "delete", "uploadMedia", "deleteMedia"}, set(msgs))
