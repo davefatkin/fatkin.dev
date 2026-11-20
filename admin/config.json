@@ -71,7 +71,7 @@
           "label": "Tags",
           "widget": "list",
           "required": false,
-          "hint": "Existing: Projects, Personal"
+          "hint": "Existing: Projects, Self-hosted, Personal"
         },
         {
           "name": "summary",
