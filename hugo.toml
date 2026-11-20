@@ -2,6 +2,8 @@ baseURL = "https://fatkin.dev/"
 title = "Dave Fatkin"
 locale = "en-US"
 enableRobotsTXT = true
+# Tag pages keep the tag as written ("Self-hosted"), not title-cased.
+capitalizeListTitles = false
 disableKinds = ["taxonomy"]
 
 [module.hugoVersion]
