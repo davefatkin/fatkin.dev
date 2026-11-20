@@ -1,5 +1,3 @@
-{{- if not .PlainText -}}
-  {{- errorf "%s: image %s has no alt text" .Page.File.Path .Destination -}}
-{{- end -}}
+{{- partial "check-image.html" (dict "page" .Page "src" .Destination "alt" .PlainText) -}}
 <img src="{{ .Destination | safeURL }}" alt="{{ .PlainText }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async">
 {{- /* trim */ -}}

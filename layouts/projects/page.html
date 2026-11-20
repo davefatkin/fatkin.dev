@@ -1,6 +1,6 @@
 {{ define "main" }}
-{{- if and .Params.image (not .Params.image_alt) -}}
-  {{- errorf "%s: image is set but image_alt is empty" .File.Path -}}
+{{- with .Params.image -}}
+  {{- partial "check-image.html" (dict "page" $ "src" . "alt" $.Params.image_alt "field" "image_alt") -}}
 {{- end -}}
 <article class="wrap reading project">
   <p class="track">Side A, track {{ partial "track-number.html" . }}</p>

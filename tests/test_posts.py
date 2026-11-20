@@ -80,6 +80,14 @@ class Posts(unittest.TestCase):
         self.assertIn("image_alt", out)
         self.assertIn("missing-alt.md", out)
 
+    def test_whitespace_alt_fails(self):
+        self.assertIn("space-alt.md", build_fails("bad-alt-space"))
+
+    def test_remote_images_fail(self):
+        # Third-party images would make readers' browsers call another site.
+        self.assertIn("hotlink.md", build_fails("bad-remote-image"))
+        self.assertIn("remote-feature.md", build_fails("bad-remote-feature"))
+
     def test_markdown_image_without_alt_fails(self):
         self.assertIn("no-alt.md", build_fails("bad-md-alt"))
 

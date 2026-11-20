@@ -1,0 +1,17 @@
+{{- /*
+  Fail the build for an image without real alt text, or one served from
+  another site (that would make readers' browsers call a third party).
+  Usage: partial "check-image.html" (dict "page" .Page "src" $src "alt" $alt "field" "image_alt")
+*/ -}}
+{{- $where := .page.File.Path -}}
+{{- if not (strings.TrimSpace .alt) -}}
+  {{- if .field -}}
+    {{- errorf "%s: image is set but %s is empty" $where .field -}}
+  {{- else -}}
+    {{- errorf "%s: image %s has no alt text" $where .src -}}
+  {{- end -}}
+{{- end -}}
+{{- if and (findRE `^(?i)(https?:)?//` .src) (not (hasPrefix .src "https://fatkin.dev/")) -}}
+  {{- errorf "%s: image %s is on another site; copy it into the repo" $where .src -}}
+{{- end -}}
+{{- return "" -}}

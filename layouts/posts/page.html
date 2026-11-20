@@ -5,8 +5,8 @@
 {{- if in $reserved $segment -}}
   {{- errorf "%s: slug %q is reserved; it would replace /%s/" .File.Path $segment $segment -}}
 {{- end -}}
-{{- if and .Params.image (not .Params.image_alt) -}}
-  {{- errorf "%s: image is set but image_alt is empty" .File.Path -}}
+{{- with .Params.image -}}
+  {{- partial "check-image.html" (dict "page" $ "src" . "alt" $.Params.image_alt "field" "image_alt") -}}
 {{- end -}}
 {{- $tags := .GetTerms "tags" -}}
 <article class="wrap reading">
