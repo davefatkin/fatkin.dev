@@ -11,6 +11,7 @@ ADMIN = REPO / "admin"
 POST_KEYS = {"title", "date", "tags", "summary", "image", "image_alt", "image_anchor", "draft", "body"}
 PROJECT_KEYS = {"title", "summary", "role", "when", "stack", "links", "weight", "featured", "image", "image_alt", "draft", "body"}
 PRESERVED = {"aliases", "lastmod"}
+HAS_CONTENT = (REPO / "content/posts").is_dir()
 PAGES = {"content/about/index.md", "content/_index.md", "content/posts/_index.md", "content/projects/_index.md"}
 
 
@@ -71,6 +72,7 @@ class AdminConfig(unittest.TestCase):
         self.assertEqual(set(fields("projects")), PROJECT_KEYS)
         self.assertEqual(fm_keys(REPO / "archetypes/projects.md") | {"body"}, PROJECT_KEYS)
 
+    @unittest.skipUnless(HAS_CONTENT, "content/ not in this checkout (public mirror)")
     def test_real_content_keys_are_known(self):
         posts = sorted(REPO.glob("content/posts/*/index.md"))
         projects = sorted(REPO.glob("content/projects/*/index.md"))
@@ -80,6 +82,7 @@ class AdminConfig(unittest.TestCase):
         for p in projects:
             self.assertLessEqual(fm_keys(p), PROJECT_KEYS | PRESERVED, p)
 
+    @unittest.skipUnless(HAS_CONTENT, "content/ not in this checkout (public mirror)")
     def test_published_entries_say_draft_false(self):
         # Sveltia fills a missing field with its default when an existing entry
         # is opened, and draft defaults to true, so a published entry without
