@@ -4,6 +4,7 @@
     "repo": "dave/blog",
     "branch": "main",
     "api_root": "https://git.example.com/api/v1",
+    "app_id": "00000000-0000-0000-0000-000000000000",
     "commit_messages": {
       "create": "Create {{collection}} \"{{slug}}\"",
       "update": "Update {{collection}} \"{{slug}}\"",

@@ -54,6 +54,10 @@ class AdminConfig(unittest.TestCase):
                           "api_root": "https://git.example.com/api/v1"})
         self.assertFalse(b.get("signoff_commits", False))
 
+    def test_backend_has_app_id(self):
+        self.assertRegex(config()["backend"].get("app_id", ""),
+                         r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+
     def test_post_fields_match_archetype(self):
         self.assertEqual(set(fields("posts")), POST_KEYS)
         self.assertEqual(fm_keys(REPO / "archetypes/posts.md") | {"body"}, POST_KEYS)
