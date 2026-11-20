@@ -56,7 +56,7 @@ class Resume(unittest.TestCase):
 
     def test_section_order_and_titles(self):
         titles = [s.find("h2").text() for s in self.d.find("main").find_all("section")]
-        self.assertEqual(titles, ["Summary", "Experience", "Projects", "Skills", "Education", "Awards"])
+        self.assertEqual(titles, ["Summary", "Experience", "Projects", "Skills", "Tooling", "Education", "Languages", "Awards"])
         summary = self.d.find("main").find("section")
         self.assertEqual(summary.find("p").text(), "Builds teams and tools.")
 
@@ -98,6 +98,39 @@ class Resume(unittest.TestCase):
         self.assertEqual(self.lines(award), [("Test Society", "")])
         self.assertIn("For testing.", award.text())
 
+    def test_custom_section_in_layout(self):
+        editors = self.item("Editors")
+        self.assertEqual(self.lines(editors), [("Daily", "")])
+        self.assertEqual(editors.find("p", class_="keywords").text(), "Neovim")
+        self.assertIn("\n## Tooling\n\n### Editors\n\n**Daily**\n\nNeovim\n",
+                      (self.s / "resume/dave-fatkin-resume.md").read_text())
+
+    def test_languages_and_drafts(self):
+        self.assertEqual(self.lines(self.item("Spanish")), [("Conversational", "")])
+        for h3 in self.d.find("main").find_all("h3"):
+            self.assertTrue(h3.text(), "empty heading")
+        self.assertNotIn("Draft", self.d.find("main").text())
+        self.assertNotIn("### \n", (self.s / "resume/dave-fatkin-resume.md").read_text())
+
+    def test_date_text_fallback_has_no_dashes(self):
+        self.assertEqual(self.lines(self.item("Runner up")), [("", "2019 to 2021")])
+        for f in ("index.html", "dave-fatkin-resume.md", "dave-fatkin-resume.txt"):
+            self.assertNotRegex((self.s / "resume" / f).read_text(), "[\u2013\u2014]", f)
+
+    def test_nested_lists_stay_well_formed(self):
+        html = (self.s / "resume/index.html").read_text()
+        self.assertIn("<li>Second<ul><li>Nested child</li></ul></li>", html)
+        self.assertNotRegex(html, r"<li>[^<]*</p>")
+
+    def test_item_line_has_a_space_between_title_and_dates(self):
+        p = self.item("Acme").find("p", class_="item-line")
+        self.assertEqual(p.text(), "Engineering manager January 2024 to November 2026")
+
+    def test_inline_formatting_in_text_download(self):
+        txt = self.text()
+        self.assertIn("  Front end work for big clients, mostly retail.", txt)
+        self.assertNotRegex(txt, r" [,.;:]")
+
     def test_missing_json_fails(self):
         self.assertIn("resume.json is missing", build_fails("bad-resume-json"))
 
@@ -138,7 +171,8 @@ class Resume(unittest.TestCase):
         self.assertTrue(md.startswith(MD_START), md[:900])
         self.assertIn("\n## Awards\n\n### Best fixture\n\n**Test Society**\n\nFor testing.\n", md)
         self.assertIn("\n### Languages\n\nGo, Python\n", md)
-        self.assertIn("\n### Beta\n\nSt. Joseph, MI\n\n**Web programmer**, May 2013 to May 2014\n\nFront end work.\n", md)
+        self.assertIn("\n### Beta\n\nShelbyville\n\n**Web programmer**, May 2013 to May 2014\n\n"
+                      "Front end work for **big** clients, mostly *retail*.\n", md)
         self.assertTrue(md.rstrip("\n").endswith("Updated January 2027 · https://fatkin.dev/resume/"), md[-200:])
         for bad in ("<", "data-resume", "555 0100", "Secret Corp", "French", "\u2013", "\u2014", "\n\n\n"):
             self.assertNotIn(bad, md, bad)

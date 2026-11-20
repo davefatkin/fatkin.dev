@@ -40,6 +40,11 @@
   {{- $order = slice "summary" "experience" "projects" "skills" "education" "certifications" "awards" "publications" "volunteer" "languages" "interests" "references" "profiles" -}}
 {{- end -}}
 
+{{- $custom := dict -}}
+{{- range $j.customSections -}}
+  {{- if and (reflect.IsMap .) .id }}{{ $custom = merge $custom (dict .id .) }}{{ end -}}
+{{- end -}}
+
 {{- $sections := slice -}}
 {{- range $id := $order -}}
   {{- if eq $id "summary" -}}
@@ -50,26 +55,25 @@
       {{- end -}}
     {{- end -}}
   {{- else -}}
+    {{- /* A built-in section, or a custom section placed in the layout by its id. */ -}}
     {{- $sec := index $j.sections $id -}}
+    {{- $type := $id -}}
+    {{- if not $sec -}}
+      {{- with index $custom $id }}{{ $sec = . }}{{ $type = .type | default "custom" }}{{ end -}}
+    {{- end -}}
     {{- if and $sec (not $sec.hidden) -}}
       {{- $items := slice -}}
       {{- range $sec.items -}}
-        {{- if not .hidden }}{{ $items = $items | append (partial "resume/item.html" (dict "id" $id "item" .)) }}{{ end -}}
+        {{- if not .hidden -}}
+          {{- $item := partial "resume/item.html" (dict "id" $type "item" .) -}}
+          {{- /* An item without a name is a draft; Reactive Resume does not print it either. */ -}}
+          {{- if $item.heading }}{{ $items = $items | append $item }}{{ end -}}
+        {{- end -}}
       {{- end -}}
       {{- with $items -}}
-        {{- $title := $sec.title | default (index $titles $id) | default $id -}}
+        {{- $title := $sec.title | default (index $titles $type) | default $type -}}
         {{- $sections = $sections | append (dict "id" $id "title" $title "html" "" "items" .) -}}
       {{- end -}}
-    {{- end -}}
-  {{- end -}}
-{{- end -}}
-{{- range $n, $sec := $j.customSections -}}
-  {{- if and (reflect.IsMap $sec) (not $sec.hidden) -}}
-    {{- $id := $sec.id | default (printf "custom-%d" $n) -}}
-    {{- if not (in $order $id) -}}
-      {{- $items := slice -}}
-      {{- range $sec.items }}{{ if not .hidden }}{{ $items = $items | append (partial "resume/item.html" (dict "id" "custom" "item" .)) }}{{ end }}{{ end -}}
-      {{- with $items }}{{ $sections = $sections | append (dict "id" $id "title" ($sec.title | default "More") "html" "" "items" .) }}{{ end -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}

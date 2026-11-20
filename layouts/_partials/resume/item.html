@@ -2,6 +2,7 @@
   One resume item in a common shape: heading, subheading, location, period,
   url, html, keywords, roles. Known sections map their own fields; any other
   section (no example in the export yet) falls back to common field names.
+  Custom sections pass their item type as id.
   Usage: partial "resume/item.html" (dict "id" "experience" "item" $item)
 */ -}}
 {{- $i := .item -}}
@@ -22,7 +23,7 @@
   {{- $heading = $i.name -}}
   {{- if eq $id "skills" }}{{ $sub = $i.proficiency }}{{ end -}}
 {{- else -}}
-  {{- range slice "name" "title" "company" "school" "organization" "network" "issuer" "awarder" "publisher" -}}
+  {{- range slice "name" "language" "title" "company" "school" "organization" "network" "issuer" "awarder" "publisher" -}}
     {{- if not $heading }}{{ with index $i . }}{{ $heading = string . }}{{ end }}{{ end -}}
   {{- end -}}
   {{- range slice "position" "username" "issuer" "awarder" "publisher" "fluency" -}}
@@ -37,8 +38,7 @@
   {{- with index $i "url" }}{{ if not (reflect.IsMap .) }}{{ $url = string . }}{{ end }}{{ end -}}
 {{- end -}}
 {{- $period := partial "resume/date-range.html" $i -}}
-{{- if not $period }}{{ with index $i "date" }}{{ $period = string . }}{{ end }}{{ end -}}
-{{- $html := partial "resume/clean-html.html" (or $i.description $i.summary "") -}}
+{{- $html := partial "resume/clean-html.html" (or $i.description $i.summary $i.content "") -}}
 {{- $roles := slice -}}
 {{- range $i.roles -}}
   {{- if not .hidden -}}

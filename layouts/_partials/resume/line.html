@@ -2,6 +2,7 @@
 {{- if or .subheading .period }}
 <p class="item-line">
   {{- with .subheading }}<span class="item-sub">{{ . }}</span>{{ end -}}
+  {{- if and .subheading .period }} {{ end -}}
   {{- with .period }}<span class="item-date">{{ . }}</span>{{ end -}}
 </p>
 {{- end -}}

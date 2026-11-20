@@ -1,31 +1,36 @@
 {{- /*
   Cleaned resume HTML (see clean-html.html) to plain text wrapped at 80:
   paragraphs separated by a blank line, list items as "- item" with a
-  hanging indent. Links keep their URL in parentheses.
+  hanging indent (nested lists flatten to one item per line). Links keep
+  their URL in parentheses; inline formatting is dropped without spaces.
   Usage: partial "resume/to-text.html" (dict "html" $html "indent" "  ")
 */ -}}
 {{- $indent := .indent | default "" -}}
 {{- $h := replaceRE `(?s)<a href="([^"]*)">(.*?)</a>` "$2 ($1)" (string .html) -}}
-{{- $blocks := findRE `(?s)<p>.*?</p>|<li>.*?</li>` $h -}}
-{{- if not $blocks }}{{ $blocks = slice (printf "<p>%s</p>" $h) }}{{ end -}}
+{{- $h = replaceRE `</?(strong|b|em|i|u|s|code|mark|span)\b[^>]*>` "" $h -}}
+{{- $h = replaceRE `<li>` "\u0001L" $h -}}
+{{- $h = replaceRE `<p>` "\u0001P" $h -}}
+{{- $h = replaceRE `<[^>]+>` " " $h -}}
 {{- $out := "" -}}
 {{- $prev := "" -}}
-{{- range $blocks -}}
-  {{- $kind := cond (hasPrefix . "<li>") "li" "p" -}}
-  {{- $text := htmlUnescape (replaceRE `<[^>]+>` " " .) -}}
-  {{- $wrapped := "" -}}
-  {{- if eq $kind "li" -}}
-    {{- $wrapped = partial "resume/wrap.html" (dict "text" $text "first" (printf "%s- " $indent) "indent" (printf "%s  " $indent)) -}}
-  {{- else -}}
-    {{- $wrapped = partial "resume/wrap.html" (dict "text" $text "first" $indent "indent" $indent) -}}
+{{- range split $h "\u0001" -}}
+  {{- $kind := cond (hasPrefix . "L") "li" "p" -}}
+  {{- $text := strings.TrimSpace (htmlUnescape (cond (or (hasPrefix . "L") (hasPrefix . "P")) (substr . 1) .)) -}}
+  {{- if $text -}}
+    {{- $wrapped := "" -}}
+    {{- if eq $kind "li" -}}
+      {{- $wrapped = partial "resume/wrap.html" (dict "text" $text "first" (printf "%s- " $indent) "indent" (printf "%s  " $indent)) -}}
+    {{- else -}}
+      {{- $wrapped = partial "resume/wrap.html" (dict "text" $text "first" $indent "indent" $indent) -}}
+    {{- end -}}
+    {{- if not $prev -}}
+      {{- $out = $wrapped -}}
+    {{- else if and (eq $kind "li") (eq $prev "li") -}}
+      {{- $out = printf "%s\n%s" $out $wrapped -}}
+    {{- else -}}
+      {{- $out = printf "%s\n\n%s" $out $wrapped -}}
+    {{- end -}}
+    {{- $prev = $kind -}}
   {{- end -}}
-  {{- if not $prev -}}
-    {{- $out = $wrapped -}}
-  {{- else if and (eq $kind "li") (eq $prev "li") -}}
-    {{- $out = printf "%s\n%s" $out $wrapped -}}
-  {{- else -}}
-    {{- $out = printf "%s\n\n%s" $out $wrapped -}}
-  {{- end -}}
-  {{- $prev = $kind -}}
 {{- end -}}
 {{- return $out -}}

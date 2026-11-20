@@ -98,15 +98,15 @@
           "hidden": true,
           "company": "Secret Corp",
           "position": "Spy",
-          "location": "Grand Rapids, MI",
-          "period": "June 2014 – January 2019",
+          "location": "Nowhere",
+          "period": "",
           "dates": {
-            "start": "2014-06",
-            "end": "2019-01",
+            "start": "2015-01",
+            "end": "2016-01",
             "present": false
           },
           "website": {
-            "url": "https://eagile.com/",
+            "url": "",
             "label": "",
             "inlineLink": false
           },
@@ -118,7 +118,7 @@
           "hidden": false,
           "company": "Beta",
           "position": "Web programmer",
-          "location": "St. Joseph, MI",
+          "location": "Shelbyville",
           "period": "May 2013 – May 2014",
           "dates": {
             "start": null,
@@ -130,7 +130,7 @@
             "label": "",
             "inlineLink": false
           },
-          "description": "<p>Front end work.</p>",
+          "description": "<p>Front end work for <strong>big</strong> clients, mostly <em>retail</em>.</p>",
           "roles": []
         }
       ]
@@ -225,7 +225,7 @@
       "title": "",
       "icon": "",
       "columns": 1,
-      "hidden": true,
+      "hidden": false,
       "showHeading": true,
       "keepTogether": false,
       "startOnNewPage": false,
@@ -233,9 +233,16 @@
         {
           "id": "l1",
           "hidden": false,
-          "name": "French",
-          "fluency": "Fluent",
+          "language": "Spanish",
+          "fluency": "Conversational",
           "level": 3
+        },
+        {
+          "id": "l2",
+          "hidden": false,
+          "language": "",
+          "fluency": "Draft",
+          "level": 0
         }
       ]
     },
@@ -243,11 +250,18 @@
       "title": "",
       "icon": "",
       "columns": 1,
-      "hidden": false,
+      "hidden": true,
       "showHeading": true,
       "keepTogether": false,
       "startOnNewPage": false,
-      "items": []
+      "items": [
+        {
+          "id": "i1",
+          "hidden": false,
+          "name": "French",
+          "keywords": []
+        }
+      ]
     },
     "awards": {
       "title": "",
@@ -270,6 +284,19 @@
             "inlineLink": false
           },
           "description": "<p>For testing.</p>"
+        },
+        {
+          "id": "a2",
+          "hidden": false,
+          "title": "Runner up",
+          "awarder": "",
+          "date": "2019 – 2021",
+          "website": {
+            "url": "",
+            "label": "",
+            "inlineLink": false
+          },
+          "description": "<ul><li><p>Second</p><ul><li><p>Nested child</p></li></ul></li></ul>"
         }
       ]
     },
@@ -314,7 +341,27 @@
       "items": []
     }
   },
-  "customSections": [],
+  "customSections": [
+    {
+      "id": "cust-tooling",
+      "type": "skills",
+      "title": "Tooling",
+      "hidden": false,
+      "columns": 1,
+      "items": [
+        {
+          "id": "c1",
+          "hidden": false,
+          "name": "Editors",
+          "proficiency": "Daily",
+          "level": 0,
+          "keywords": [
+            "Neovim"
+          ]
+        }
+      ]
+    }
+  ],
   "metadata": {
     "template": "onyx",
     "layout": {
@@ -327,8 +374,10 @@
             "experience",
             "projects",
             "skills",
+            "cust-tooling",
             "education",
             "languages",
+            "interests",
             "awards"
           ],
           "sidebar": []
