@@ -85,13 +85,18 @@ class Style(unittest.TestCase):
             self.assertRegex(links[0].attrs["href"], r"^/css/site\.min\.[0-9a-f]{64}\.css$")
             self.assertTrue(links[0].attrs.get("integrity"))
 
-    def test_surface_classes(self):
+    def test_every_page_follows_the_theme(self):
+        # Home, section and tag pages get the light theme too (Dave, 2026-11-20).
         s = build("full")
-        for url, want in [("/", "surface-teal"), ("/writing/", "surface-teal"), ("/projects/", "surface-teal"),
-                          ("/tag/personal/", "surface-teal"), ("/writing/ein-made-me-do-it/", "surface-paper"),
-                          ("/projects/einvault/", "surface-paper"), ("/about/", "surface-paper"),
-                          ("/404.html", "surface-paper")]:
-            self.assertIn(want, page(s, url).find("body").attrs.get("class", "").split(), url)
+        for url in ["/", "/writing/", "/projects/", "/tag/personal/", "/writing/ein-made-me-do-it/",
+                    "/projects/einvault/", "/about/", "/404.html"]:
+            self.assertIn("surface-paper", page(s, url).find("body").attrs.get("class", "").split(), url)
+        self.assertNotIn("surface-teal", built_css(s))
+
+
+
+def built_css(site):
+    return next(site.glob("css/site.min.*.css")).read_text()
 
 
 if __name__ == "__main__":

@@ -49,7 +49,7 @@ class Projects(unittest.TestCase):
     def test_index(self):
         d = page(self.s, "/projects/")
         self.assertEqual(d.find("h1").text(), "Projects")
-        self.assertIn("surface-teal", d.find("body").attrs["class"].split())
+        self.assertIn("surface-paper", d.find("body").attrs["class"].split())
         items = d.find("ol").find_all("li")
         self.assertEqual([i.find("a").text() for i in items], ["EinVault", "Homelab platform", "Fluxer"])
         self.assertEqual([i.attrs["value"] for i in items], ["1", "2", "3"])

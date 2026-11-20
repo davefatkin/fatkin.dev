@@ -1,6 +1,0 @@
-{{- /* Home, section and tag pages are teal in both themes; reading pages are paper. */ -}}
-{{- $surface := "paper" -}}
-{{- if in (slice "home" "section" "term") .Kind -}}
-  {{- $surface = "teal" -}}
-{{- end -}}
-{{- return $surface -}}

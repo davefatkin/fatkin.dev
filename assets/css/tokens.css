@@ -19,25 +19,7 @@
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
-/* Teal surfaces: home, section and tag pages, in both themes. */
-.surface-teal {
-  color-scheme: dark;
-  --bg: var(--teal);
-  --fg: var(--paper);
-  --fg-muted: var(--paper-muted);
-  --line: var(--rule-on-teal);
-  --accent: var(--pink-on-teal);
-  --heading: var(--paper);
-  --bar-bg: var(--teal);
-  --bar-fg: var(--paper);
-  --bar-accent: var(--pink-on-teal);
-  --code-bg: var(--teal-deep);
-  --code-fg: var(--paper);
-  --button-bg: var(--paper);
-  --button-fg: var(--teal);
-}
-
-/* Reading pages in the light theme: white with a teal bar. */
+/* Every page in the light theme: white with a teal bar. */
 .surface-paper {
   color-scheme: light;
   --bg: var(--white);
@@ -55,7 +37,7 @@
   --button-fg: var(--paper);
 }
 
-/* Reading pages in the dark theme: teal, with a deeper bar and code blocks. */
+/* Every page in the dark theme: teal, with a deeper bar and code blocks. */
 html[data-theme="dark"] .surface-paper {
   color-scheme: dark;
   --bg: var(--teal);
