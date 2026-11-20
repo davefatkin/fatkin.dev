@@ -8,14 +8,14 @@
   <div class="sides">
     {{- with $projects.ByWeight }}
     <section class="side" aria-labelledby="side-a">
-      <h2 id="side-a">Side A: building</h2>
+      <h2 id="side-a">Side A: Projects</h2>
       {{ partial "tracklist.html" (dict "pages" . "sub" "summary" "numbers" "weight") }}
       <p class="more"><a href="/projects/">All projects</a></p>
     </section>
     {{- end }}
     {{- with $posts }}
     <section class="side" aria-labelledby="side-b">
-      <h2 id="side-b">Side B: writing</h2>
+      <h2 id="side-b">Side B: Writing</h2>
       {{ partial "tracklist.html" (dict "pages" . "sub" "month" "numbers" "position") }}
       <p class="more"><a href="/writing/">All writing</a></p>
     </section>

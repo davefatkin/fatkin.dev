@@ -18,13 +18,13 @@ class Home(unittest.TestCase):
         self.assertTrue(self.d.find("main").find("a", href="/projects/"))
 
     def test_side_a_track_numbers(self):
-        items = self.side("Side A: building").find_all("li")
+        items = self.side("Side A: Projects").find_all("li")
         self.assertEqual([i.find("a").text() for i in items], ["EinVault", "Fluxer"])
         self.assertEqual([i.attrs["value"] for i in items], ["1", "3"])
         self.assertEqual(items[0].find("span", class_="track-sub").text(), "A self-hosted care tracker for our dog.")
 
     def test_side_b_latest_five(self):
-        items = self.side("Side B: writing").find_all("li")
+        items = self.side("Side B: Writing").find_all("li")
         self.assertEqual([i.find("a").text() for i in items],
                          ["Leaving Discord", "Ein made me do it", "No tags here", "Older one", "Older two"])
         self.assertEqual([i.attrs["value"] for i in items], ["1", "2", "3", "4", "5"])
@@ -37,8 +37,8 @@ class Home(unittest.TestCase):
             self.assertEqual(s.attrs["aria-labelledby"], s.find("h2").attrs["id"])
 
     def test_index_links(self):
-        self.assertEqual(self.side("Side A: building").find("a", href="/projects/").text(), "All projects")
-        self.assertEqual(self.side("Side B: writing").find("a", href="/writing/").text(), "All writing")
+        self.assertEqual(self.side("Side A: Projects").find("a", href="/projects/").text(), "All projects")
+        self.assertEqual(self.side("Side B: Writing").find("a", href="/writing/").text(), "All writing")
 
     def test_track_numbers_drawn_from_value(self):
         # counter(list-item) ignored value="3" in Chromium at phone width and drew "2".

@@ -46,6 +46,15 @@ class Projects(unittest.TestCase):
         d = page(self.s, "/projects/einvault/")
         self.assertEqual(d.find("main").find("h2").text(), "The problem")
 
+    def test_list_pages_name_their_side(self):
+        for url, side in (("/projects/", "Side A"), ("/writing/", "Side B")):
+            d = page(self.s, url)
+            label = d.find("p", class_="track")
+            self.assertEqual(label.text(), side, url)
+            main = d.find("main")
+            order = [n.tag for n in main.iter() if n.tag in ("p", "h1") and (n.tag == "h1" or "track" in n.attrs.get("class", ""))]
+            self.assertEqual(order[:2], ["p", "h1"], url)
+
     def test_index(self):
         d = page(self.s, "/projects/")
         self.assertEqual(d.find("h1").text(), "Projects")
@@ -61,7 +70,7 @@ class Projects(unittest.TestCase):
         self.assertEqual(intro.find("del").text(), "strike")
         main = d.find("main")
         kids = [c for c in main.find("div", class_="listing").children if not isinstance(c, str)]
-        self.assertEqual([c.tag for c in kids[:3]], ["h1", "div", "ol"])
+        self.assertEqual([c.tag for c in kids[:4]], ["p", "h1", "div", "ol"])
 
     def test_writing_without_intro_has_no_empty_div(self):
         self.assertIsNone(page(self.s, "/writing/").find("div", class_="intro"))
