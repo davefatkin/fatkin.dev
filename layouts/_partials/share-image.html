@@ -1,0 +1,6 @@
+{{- /* Absolute URL of the image used when the page is shared. */ -}}
+{{- $img := "/images/share.png" -}}
+{{- with .Params.image -}}
+  {{- $img = . -}}
+{{- end -}}
+{{- return (absURL $img) -}}

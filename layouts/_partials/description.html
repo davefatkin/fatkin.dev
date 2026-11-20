@@ -1,0 +1,6 @@
+{{- /* Meta description: the page summary as plain text, or the site description. */ -}}
+{{- $d := .Summary | plainify | htmlUnescape | strings.TrimSpace | truncate 160 -}}
+{{- if not $d -}}
+  {{- $d = site.Params.description -}}
+{{- end -}}
+{{- return $d -}}

@@ -1,0 +1,21 @@
+{{- $title := printf "%s · %s" .Title site.Title -}}
+{{- if .IsHome -}}
+  {{- $title = site.Title -}}
+{{- else if eq .Kind "term" -}}
+  {{- $title = printf "Posts tagged %s · %s" .Title site.Title -}}
+{{- else if eq .Kind "404" -}}
+  {{- $title = printf "Page not found · %s" site.Title -}}
+{{- end -}}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ $title }}</title>
+<meta name="description" content="{{ partial "description.html" . }}">
+<meta name="theme-color" content="#0E4D4F">
+<link rel="canonical" href="{{ .Permalink }}">
+{{ partial "head/css.html" . }}
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+{{ with site.Home.OutputFormats.Get "rss" -}}
+<link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}">
+{{ end -}}
+{{ partial "head/social.html" . }}
