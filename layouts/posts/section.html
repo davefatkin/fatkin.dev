@@ -1,0 +1,9 @@
+{{ define "main" }}
+<div class="wrap listing">
+  <h1>{{ .Title }}</h1>
+  {{ partial "tracklist.html" (dict "pages" .Pages.ByDate.Reverse "sub" "month" "numbers" "position") }}
+  {{- if not .Pages }}
+  <p class="empty">Nothing here yet.</p>
+  {{- end }}
+</div>
+{{ end }}

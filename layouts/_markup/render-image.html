@@ -1,0 +1,5 @@
+{{- if not .PlainText -}}
+  {{- errorf "%s: image %s has no alt text" .Page.File.Path .Destination -}}
+{{- end -}}
+<img src="{{ .Destination | safeURL }}" alt="{{ .PlainText }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async">
+{{- /* trim */ -}}

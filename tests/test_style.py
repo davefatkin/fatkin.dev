@@ -7,6 +7,8 @@ SPEC = {
     "teal": "#0E4D4F", "teal-deep": "#0A3A3C", "paper": "#F2EFE6", "pink-on-teal": "#FF9CC2",
     "white": "#FFFFFF", "ink": "#1B1F24", "muted": "#5A6370", "rule": "#E6E8EB", "pink-on-white": "#B30C50",
 }
+# Literal syntax colors in chroma.css. Base text (paper) and comments (paper-muted) use tokens checked above.
+CODE_COLORS = ["#FF9CC2", "#9FD9C9", "#F2D49B", "#A9D4F5", "#D4C2FF"]
 FONT_FILES = [f"{n}.woff2" for n in (
     "bricolage-grotesque-600", "bricolage-grotesque-800", "newsreader-400", "newsreader-400-italic",
     "newsreader-500", "instrument-sans-400", "instrument-sans-500", "instrument-sans-600", "jetbrains-mono-400")]
@@ -47,6 +49,15 @@ class Style(unittest.TestCase):
         for fg, bg in pairs:
             self.assertGreaterEqual(contrast(t[fg], t[bg]), 4.5, (fg, bg))
         self.assertGreaterEqual(contrast(mix(t["paper"], t["teal"], .7), t["teal"]), 4.5)
+
+    def test_code_palette_contrast(self):
+        css = (REPO / "assets/css/chroma.css").read_text().upper()
+        for c in CODE_COLORS:
+            self.assertIn(c, css)
+            for bg in ("#0E4D4F", "#0A3A3C"):
+                self.assertGreaterEqual(contrast(c, bg), 4.5, (c, bg))
+        for c in set(re.findall(r"#[0-9A-F]{6}", css)):
+            self.assertIn(c, CODE_COLORS + ["#0E4D4F", "#0A3A3C", "#F2EFE6"], "unchecked color in chroma.css")
 
     def test_banned_colors_absent(self):
         for f in list((REPO / "assets").rglob("*")) + list((REPO / "layouts").rglob("*")):

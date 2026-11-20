@@ -1,0 +1,125 @@
+/* Reading pages (posts, about, 404) and list pages (Writing, tags). */
+
+.reading,
+.listing {
+  padding-top: clamp(1.75rem, 5vw, 3rem);
+}
+
+.reading h1,
+.listing h1 {
+  margin: 0 0 1.25rem;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.reading > *,
+.listing > * {
+  max-width: 65ch;
+}
+
+.meta {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  color: var(--accent);
+}
+
+.meta a {
+  color: inherit;
+}
+
+.feature {
+  display: block;
+  margin: 0 0 1.5rem;
+  border-radius: 4px;
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose blockquote,
+.prose pre,
+.prose table {
+  margin: 0 0 1.1rem;
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  margin: 2rem 0 0.6rem;
+}
+
+.prose h2 {
+  font-size: 1.5rem;
+}
+
+.prose h3 {
+  font-size: 1.25rem;
+}
+
+.prose img {
+  display: block;
+  border-radius: 4px;
+}
+
+.prose blockquote {
+  padding-left: 1rem;
+  border-left: 3px solid var(--accent);
+  font-style: italic;
+}
+
+.prose :not(pre) > code {
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+  background: var(--line);
+  font-size: 0.875em;
+}
+
+.prose pre {
+  padding: 0.9rem 1rem;
+  border-radius: 4px;
+  background: var(--code-bg);
+  color: var(--code-fg);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  overflow-x: auto;
+}
+
+.prose pre code {
+  background: none;
+  padding: 0;
+}
+
+.tags {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-sans);
+}
+
+.tags h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.tags ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tags a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.empty {
+  font-family: var(--font-sans);
+  color: var(--fg-muted);
+}

@@ -1,0 +1,48 @@
+/* Syntax colors. Code blocks sit on teal or teal-deep in both themes, so one
+   set works for both. Contrast is checked by tests/test_style.py. */
+
+.chroma {
+  color: var(--code-fg);
+}
+
+.chroma .k, .chroma .kd, .chroma .kn, .chroma .kp, .chroma .kr, .chroma .kt,
+.chroma .o, .chroma .ow {
+  color: #FF9CC2;
+}
+
+.chroma .s, .chroma .sa, .chroma .sb, .chroma .sc, .chroma .dl, .chroma .sd,
+.chroma .s2, .chroma .se, .chroma .sh, .chroma .si, .chroma .sx, .chroma .sr,
+.chroma .s1, .chroma .ss, .chroma .gi {
+  color: #9FD9C9;
+}
+
+.chroma .m, .chroma .mb, .chroma .mf, .chroma .mh, .chroma .mi, .chroma .il,
+.chroma .mo, .chroma .kc, .chroma .l, .chroma .ld {
+  color: #F2D49B;
+}
+
+.chroma .nf, .chroma .fm, .chroma .nt, .chroma .nc, .chroma .nb, .chroma .nx {
+  color: #A9D4F5;
+}
+
+.chroma .na, .chroma .nd, .chroma .gd {
+  color: #D4C2FF;
+}
+
+.chroma .c, .chroma .ch, .chroma .cm, .chroma .c1, .chroma .cs, .chroma .cp,
+.chroma .cpf {
+  color: var(--paper-muted);
+  font-style: italic;
+}
+
+.chroma .err {
+  text-decoration: underline wavy #FF9CC2;
+}
+
+.chroma .ge {
+  font-style: italic;
+}
+
+.chroma .gs {
+  font-weight: 700;
+}

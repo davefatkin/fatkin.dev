@@ -1,5 +1,7 @@
 {{ define "main" }}
-<h1>{{ .Title }}</h1>
-{{ .Content }}
-<ul>{{ range .Pages }}<li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>{{ end }}</ul>
+<div class="wrap listing">
+  <h1>Posts tagged {{ .Title }}</h1>
+  {{ partial "tracklist.html" (dict "pages" .Pages.ByDate.Reverse "sub" "month" "numbers" "position") }}
+  <p class="more"><a href="/writing/">All writing</a></p>
+</div>
 {{ end }}

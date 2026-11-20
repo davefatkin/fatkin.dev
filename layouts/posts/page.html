@@ -1,0 +1,27 @@
+{{ define "main" }}
+{{- if and .Params.image (not .Params.image_alt) -}}
+  {{- errorf "%s: image is set but image_alt is empty" .File.Path -}}
+{{- end -}}
+{{- $tags := .GetTerms "tags" -}}
+<article class="wrap reading">
+  <p class="meta">
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_long" }}</time>
+    {{- with $tags }}{{ with index . 0 }} · <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}{{ end }}
+  </p>
+  <h1>{{ .Title }}</h1>
+  {{- with .Params.image }}
+  <img class="feature" src="{{ . }}" alt="{{ $.Params.image_alt }}">
+  {{- end }}
+  <div class="prose">{{ .Content }}</div>
+  {{- with $tags }}
+  <section class="tags" aria-labelledby="tags-heading">
+    <h2 id="tags-heading">Tags</h2>
+    <ul role="list">
+      {{- range . }}
+      <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+</article>
+{{ end }}
