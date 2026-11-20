@@ -88,7 +88,7 @@ class Style(unittest.TestCase):
     def test_surface_classes(self):
         s = build("full")
         for url, want in [("/", "surface-teal"), ("/writing/", "surface-teal"), ("/projects/", "surface-teal"),
-                          ("/tag/personal/", "surface-teal"), ("/ein-made-me-do-it/", "surface-paper"),
+                          ("/tag/personal/", "surface-teal"), ("/writing/ein-made-me-do-it/", "surface-paper"),
                           ("/projects/einvault/", "surface-paper"), ("/about/", "surface-paper"),
                           ("/404.html", "surface-paper")]:
             self.assertIn(want, page(s, url).find("body").attrs.get("class", "").split(), url)

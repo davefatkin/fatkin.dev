@@ -12,11 +12,16 @@ class Urls(unittest.TestCase):
         return (self.site / p.lstrip("/")).exists()
 
     def test_post_url_uses_filename(self):
-        self.assertTrue(self.exists("/self-hosting-my-way-out-of-discord/index.html"))
-        self.assertFalse(self.exists("/leaving-discord/"))
+        self.assertTrue(self.exists("/writing/self-hosting-my-way-out-of-discord/index.html"))
+        self.assertFalse(self.exists("/writing/leaving-discord/"))
 
     def test_post_slug_overrides_filename(self):
-        self.assertTrue(self.exists("/ein-made-me-do-it/index.html"))
+        self.assertTrue(self.exists("/writing/ein-made-me-do-it/index.html"))
+
+    def test_old_ghost_urls_redirect(self):
+        # Ghost served posts at the site root; migrated posts list that path in aliases.
+        html = (self.site / "self-hosting-my-way-out-of-discord/index.html").read_text()
+        self.assertIn("url=https://fatkin.dev/writing/self-hosting-my-way-out-of-discord/", html)
 
     def test_section_urls(self):
         for p in ["/writing/index.html", "/projects/index.html", "/projects/einvault/index.html", "/about/index.html"]:
@@ -29,28 +34,22 @@ class Urls(unittest.TestCase):
         self.assertTrue(self.exists("/tag/personal/index.html"))
 
     def test_drafts_not_built(self):
-        self.assertFalse(self.exists("/draft/"))
+        self.assertFalse(self.exists("/writing/draft/"))
         self.assertFalse(self.exists("/projects/draft-thing/"))
 
     def test_rss_lists_posts_only(self):
         links = re.findall(r"<item>.*?<link>([^<]+)</link>", (self.site / "index.xml").read_text(), re.S)
-        self.assertEqual(sorted(links), sorted("https://fatkin.dev/" + s + "/" for s in [
+        self.assertEqual(sorted(links), sorted("https://fatkin.dev/writing/" + s + "/" for s in [
             "self-hosting-my-way-out-of-discord", "ein-made-me-do-it", "no-tags", "older-1", "older-2", "older-3"]))
 
     def test_no_section_or_term_feeds(self):
         self.assertFalse(self.exists("/writing/index.xml"))
         self.assertFalse(self.exists("/tag/projects/index.xml"))
 
-    def test_reserved_slug_collision_fails(self):
-        self.assertIn("Duplicate target paths", build_fails("bad-slug"))
-
-    def test_reserved_slugs_fail_without_path_warnings(self):
-        # CMS commits reach the server build without these tests, so the guard lives in the templates.
-        for fixture, slug in [("bad-slug", "about"), ("bad-slug-cv", "cv"), ("bad-slug-tag", "tag")]:
-            r = hugo("--contentDir", f"tests/fixtures/{fixture}", "--destination", f"tmp/test/plain-{fixture}")
-            out = r.stdout + r.stderr
-            self.assertNotEqual(r.returncode, 0, fixture)
-            self.assertIn(f'slug "{slug}" is reserved', out, fixture)
+    def test_post_named_like_a_page_does_not_collide(self):
+        site = build("post-named-about")
+        self.assertIn("About page.", (site / "about/index.html").read_text())
+        self.assertIn("Clash.", (site / "writing/about/index.html").read_text())
 
     def test_production_build(self):
         r = hugo("--minify", "--gc", "--printPathWarnings", "--panicOnWarning", "--destination", "tmp/prod", "--cleanDestinationDir")

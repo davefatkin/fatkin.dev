@@ -4,5 +4,9 @@ slug: ein-made-me-do-it
 date: 2026-03-01
 tags: [Personal]
 summary: A post with a custom slug.
+image: cover.png
+image_alt: A teal cover
 ---
 Body of the second post.
+
+![A diagram](diagram.png)

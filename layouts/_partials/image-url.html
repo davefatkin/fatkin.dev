@@ -1,0 +1,14 @@
+{{- /*
+  URL for an image path from content: a file stored next to the page (page
+  bundle) resolves to its published URL; anything else is used as written.
+  Usage: partial "image-url.html" (dict "page" $page "src" "cover.png" "absolute" false)
+*/ -}}
+{{- $url := .src -}}
+{{- with .page.Resources.Get .src -}}
+  {{- $url = cond $.absolute .Permalink .RelPermalink -}}
+{{- else -}}
+  {{- if $.absolute -}}
+    {{- $url = absURL $.src -}}
+  {{- end -}}
+{{- end -}}
+{{- return $url -}}

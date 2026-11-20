@@ -12,7 +12,7 @@ class CodeBlocks(unittest.TestCase):
         self.s = build("full")
 
     def test_language_label(self):
-        b = blocks(page(self.s, "/self-hosting-my-way-out-of-discord/"))
+        b = blocks(page(self.s, "/writing/self-hosting-my-way-out-of-discord/"))
         self.assertEqual(len(b), 1)
         self.assertEqual(b[0].attrs["data-lang"], "yaml")
         self.assertEqual(b[0].find("div", class_="code-head").find("span", class_="code-lang").text(), "YAML")
@@ -21,25 +21,25 @@ class CodeBlocks(unittest.TestCase):
         self.assertTrue(pre.find("span", class_="nt") or pre.find("span", class_="l"))
 
     def test_label_names(self):
-        labels = [x.find("span", class_="code-lang") for x in blocks(page(self.s, "/older-1/"))]
+        labels = [x.find("span", class_="code-lang") for x in blocks(page(self.s, "/writing/older-1/"))]
         self.assertEqual([x.text() if x else None for x in labels], ["Svelte", None, "Shell"])
 
     def test_no_language(self):
-        b = blocks(page(self.s, "/no-tags/"))
+        b = blocks(page(self.s, "/writing/no-tags/"))
         self.assertEqual(len(b), 1)
         self.assertIsNone(b[0].find("span", class_="code-lang"))
         self.assertEqual(b[0].find("pre").text(), "plain block with no language")
 
     def test_title_and_label_attributes(self):
         got = []
-        for b in blocks(page(self.s, "/older-2/")):
+        for b in blocks(page(self.s, "/writing/older-2/")):
             title, lang = b.find("span", class_="code-title"), b.find("span", class_="code-lang")
             got.append((title.text() if title else None, lang.text() if lang else None))
         self.assertEqual(got, [("compose.yml", "YAML"), (None, "Before"), ("notes.txt", None), ("main.go", "Go 1.25")])
 
     def test_copy_button_not_in_html(self):
         # The copy button needs JavaScript, so the script adds it; the HTML never ships a dead button.
-        for url in ("/self-hosting-my-way-out-of-discord/", "/no-tags/"):
+        for url in ("/writing/self-hosting-my-way-out-of-discord/", "/writing/no-tags/"):
             self.assertIsNone(page(self.s, url).find("button", class_="code-copy"), url)
 
 

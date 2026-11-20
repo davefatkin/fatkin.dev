@@ -20,7 +20,7 @@ class Head(unittest.TestCase):
         self.assertEqual(page(self.s, "/tag/projects/").find("title").text(), "Posts tagged Projects · Dave Fatkin")
 
     def test_description(self):
-        self.assertEqual(meta(page(self.s, "/self-hosting-my-way-out-of-discord/"), "description"),
+        self.assertEqual(meta(page(self.s, "/writing/self-hosting-my-way-out-of-discord/"), "description"),
                          "How we moved a group chat off Discord.")
         for url, d in html_pages(self.s):
             self.assertTrue(meta(d, "description"), url)
@@ -36,12 +36,12 @@ class Head(unittest.TestCase):
         self.assertEqual(meta(d, "theme-color"), "#0E4D4F")
 
     def test_social(self):
-        d = page(self.s, "/self-hosting-my-way-out-of-discord/")
+        d = page(self.s, "/writing/self-hosting-my-way-out-of-discord/")
         self.assertEqual(meta(d, "og:image"), "https://fatkin.dev/content/images/2026/06/discord.png")
         self.assertEqual(meta(d, "og:image:alt"), "A chat window")
         self.assertEqual(meta(d, "og:type"), "article")
         self.assertEqual(meta(d, "og:title"), "Leaving Discord")
-        self.assertEqual(meta(d, "og:url"), "https://fatkin.dev/self-hosting-my-way-out-of-discord/")
+        self.assertEqual(meta(d, "og:url"), "https://fatkin.dev/writing/self-hosting-my-way-out-of-discord/")
         self.assertTrue(meta(d, "article:published_time").startswith("2026-06-16"))
         self.assertEqual(meta(d, "twitter:card"), "summary_large_image")
         about = page(self.s, "/about/")
@@ -49,6 +49,10 @@ class Head(unittest.TestCase):
         self.assertEqual(meta(about, "og:image:alt"), "Dave Fatkin")
         self.assertIsNone(meta(about, "article:published_time"))
         self.assertEqual(meta(page(self.s, "/"), "og:type"), "website")
+
+    def test_bundle_feature_image_shares_with_full_url(self):
+        d = page(self.s, "/writing/ein-made-me-do-it/")
+        self.assertEqual(meta(d, "og:image"), "https://fatkin.dev/writing/ein-made-me-do-it/cover.png")
 
     def test_rss_autodiscovery(self):
         link = page(self.s, "/").find("link", type="application/rss+xml")

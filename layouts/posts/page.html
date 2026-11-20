@@ -1,10 +1,4 @@
 {{ define "main" }}
-{{- /* Posts live at the site root (Ghost URLs), so they must not take a page's or folder's name. */ -}}
-{{- $reserved := slice "about" "writing" "projects" "resume" "cv" "tag" "content" "fonts" "images" "css" "js" -}}
-{{- $segment := strings.Trim .RelPermalink "/" -}}
-{{- if in $reserved $segment -}}
-  {{- errorf "%s: slug %q is reserved; it would replace /%s/" .File.Path $segment $segment -}}
-{{- end -}}
 {{- with .Params.image -}}
   {{- partial "check-image.html" (dict "page" $ "src" . "alt" $.Params.image_alt "field" "image_alt") -}}
 {{- end -}}
@@ -16,7 +10,7 @@
   </p>
   <h1>{{ .Title }}</h1>
   {{- with .Params.image }}
-  <img class="feature" src="{{ . }}" alt="{{ $.Params.image_alt }}">
+  <img class="feature" src="{{ partial "image-url.html" (dict "page" $ "src" .) }}" alt="{{ $.Params.image_alt }}">
   {{- end }}
   <div class="prose">{{ .Content }}</div>
   {{- with $tags }}

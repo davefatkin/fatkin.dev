@@ -6,7 +6,7 @@ from support import build, build_fails, page
 class Posts(unittest.TestCase):
     def setUp(self):
         self.s = build("full")
-        self.d = page(self.s, "/self-hosting-my-way-out-of-discord/")
+        self.d = page(self.s, "/writing/self-hosting-my-way-out-of-discord/")
 
     def test_meta_line(self):
         m = self.d.find("p", class_="meta")
@@ -26,7 +26,7 @@ class Posts(unittest.TestCase):
         self.assertEqual(sec.attrs["aria-labelledby"], sec.find("h2").attrs["id"])
 
     def test_untagged_post(self):
-        d = page(self.s, "/no-tags/")
+        d = page(self.s, "/writing/no-tags/")
         m = d.find("p", class_="meta")
         self.assertEqual(m.find_all("a"), [])
         self.assertEqual(m.text(), "January 10, 2026")
@@ -64,8 +64,16 @@ class Posts(unittest.TestCase):
         self.assertEqual(d.find("h1").text(), "Posts tagged Personal")
         self.assertEqual([a.text() for a in d.find("ol").find_all("a")], ["Leaving Discord", "Ein made me do it"])
 
+    def test_bundle_images_stay_with_the_post(self):
+        d = page(self.s, "/writing/ein-made-me-do-it/")
+        self.assertEqual(d.find("img", class_="feature").attrs["src"], "/writing/ein-made-me-do-it/cover.png")
+        body = d.find("div", class_="prose").find("img")
+        self.assertEqual((body.attrs["src"], body.attrs["alt"]), ("/writing/ein-made-me-do-it/diagram.png", "A diagram"))
+        for f in ("cover.png", "diagram.png"):
+            self.assertTrue((self.s / "writing/ein-made-me-do-it" / f).is_file(), f)
+
     def test_tables_scroll_inside_a_labelled_region(self):
-        wrap = page(self.s, "/older-3/").find("div", class_="table-wrap")
+        wrap = page(self.s, "/writing/older-3/").find("div", class_="table-wrap")
         self.assertIsNotNone(wrap)
         self.assertEqual((wrap.attrs.get("tabindex"), wrap.attrs.get("role"), wrap.attrs.get("aria-label")),
                          ("0", "region", "Table"))

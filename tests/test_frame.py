@@ -37,7 +37,7 @@ class Frame(unittest.TestCase):
         menu = nav.find("details", class_="nav-menu")
         self.assertEqual(menu.find("summary").text(), "Menu")
         self.assertEqual([a.attrs["href"] for a in menu.find_all("a")], ["/projects/", "/writing/", "/about/", "/resume/"])
-        for url, want in [("/ein-made-me-do-it/", "Writing"), ("/writing/", "Writing"), ("/about/", "About"),
+        for url, want in [("/writing/ein-made-me-do-it/", "Writing"), ("/writing/", "Writing"), ("/about/", "About"),
                           ("/projects/", "Projects")]:
             self.assertEqual(current(page(self.s, url)).text(), want, url)
         self.assertIsNone(current(page(self.s, "/")))

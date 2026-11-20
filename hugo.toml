@@ -19,7 +19,7 @@ disableKinds = ["taxonomy"]
   tag = "tags"
 
 [permalinks.page]
-  posts = "/:slugorcontentbasename/"
+  posts = "/writing/:slugorcontentbasename/"
 [permalinks.section]
   posts = "/writing/"
 [permalinks.term]
