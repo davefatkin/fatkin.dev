@@ -48,6 +48,16 @@ disableKinds = ["taxonomy"]
   isPlainText = true
   notAlternative = true
 
+# The resume bundle: HTML plus generated Markdown and text downloads.
+# Bundle files are only published when a template links them, so the raw
+# resume.json export never ships.
+[[cascade]]
+  outputs = ["html", "resumemd", "resumetxt"]
+  [cascade.build]
+    publishResources = false
+  [cascade.target]
+    path = "{/resume,/resume/**}"
+
 [[menus.main]]
   name = "Projects"
   pageRef = "/projects"

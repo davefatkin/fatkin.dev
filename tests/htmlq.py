@@ -40,13 +40,14 @@ class Node:
         return next((n for n in self.iter() if n._matches(tag, attrs)), None)
 
     def text(self) -> str:
+        """Visible text as assistive tech gets it: skips script, style and aria-hidden subtrees."""
         parts = []
 
         def walk(node):
             for child in node.children:
                 if isinstance(child, str):
                     parts.append(child)
-                elif child.tag not in ("script", "style"):
+                elif child.tag not in ("script", "style") and child.attrs.get("aria-hidden") != "true":
                     walk(child)
 
         walk(self)

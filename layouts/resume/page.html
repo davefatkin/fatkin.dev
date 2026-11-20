@@ -1,0 +1,23 @@
+{{ define "main" }}
+{{- $pdf := .Resources.Get "dave-fatkin-resume.pdf" -}}
+{{- if not $pdf -}}
+  {{- errorf "resume: dave-fatkin-resume.pdf is missing from %s" .File.Dir -}}
+{{- end -}}
+<article class="wrap reading resume">
+  <h1>{{ site.Title }}</h1>
+  <div class="downloads" role="group" aria-label="Download resume">
+    <span class="downloads-label" aria-hidden="true">Download</span>
+    <a href="{{ $pdf.RelPermalink }}" download="dave-fatkin-resume.pdf">{{ partial "icon.html" (dict "name" "file-pdf") }}PDF</a>
+    {{- with .OutputFormats.Get "resumemd" }}
+    <a href="{{ .RelPermalink }}" download="dave-fatkin-resume.md">{{ partial "icon.html" (dict "name" "markdown") }}Markdown</a>
+    {{- end }}
+    {{- with .OutputFormats.Get "resumetxt" }}
+    <a href="{{ .RelPermalink }}" download="dave-fatkin-resume.txt">{{ partial "icon.html" (dict "name" "file-text") }}Text</a>
+    {{- end }}
+  </div>
+  {{- with .Params.updated }}
+  {{- $d := time.AsTime . }}
+  <p class="updated">Updated <time datetime="{{ $d.Format "2006-01-02" }}">{{ $d.Format "January 2006" }}</time></p>
+  {{- end }}
+</article>
+{{ end }}
