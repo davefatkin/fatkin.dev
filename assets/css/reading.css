@@ -35,6 +35,35 @@
   border-radius: 4px;
 }
 
+/* Long URLs and inline code wrap instead of widening the page. */
+.prose {
+  overflow-wrap: break-word;
+}
+
+.table-wrap {
+  margin: 0 0 1.1rem;
+  overflow-x: auto;
+}
+
+.prose table {
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.prose th,
+.prose td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th {
+  font-weight: 600;
+}
+
 .prose p,
 .prose ul,
 .prose ol,

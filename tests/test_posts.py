@@ -64,6 +64,17 @@ class Posts(unittest.TestCase):
         self.assertEqual(d.find("h1").text(), "Posts tagged Personal")
         self.assertEqual([a.text() for a in d.find("ol").find_all("a")], ["Leaving Discord", "Ein made me do it"])
 
+    def test_tables_scroll_inside_a_labelled_region(self):
+        wrap = page(self.s, "/older-3/").find("div", class_="table-wrap")
+        self.assertIsNotNone(wrap)
+        self.assertEqual((wrap.attrs.get("tabindex"), wrap.attrs.get("role"), wrap.attrs.get("aria-label")),
+                         ("0", "region", "Table"))
+        table = wrap.find("table")
+        self.assertEqual([th.text() for th in table.find("thead").find_all("th")],
+                         ["Host", "Role", "CPU", "Memory", "Disk", "Notes"])
+        self.assertEqual(table.find("thead").find_all("th")[2].attrs.get("style"), "text-align: right")
+        self.assertEqual(len(table.find("tbody").find_all("tr")), 2)
+
     def test_image_without_alt_fails(self):
         out = build_fails("bad-image-alt")
         self.assertIn("image_alt", out)
