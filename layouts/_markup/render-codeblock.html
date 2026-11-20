@@ -1,8 +1,18 @@
+{{- /*
+  Code block with an optional header: a file name (title attribute) and the
+  language, or a custom label in place of the language.
+    ```yaml {title="compose.yml"}
+    ```sh {label="Before"}
+*/ -}}
 {{- $lang := lower .Type -}}
-{{- $label := partial "code-label.html" $lang -}}
+{{- $title := .Attributes.title -}}
+{{- $label := .Attributes.label | default (partial "code-label.html" $lang) -}}
 <div class="code"{{ with $lang }} data-lang="{{ . }}"{{ end }}>
-  {{- with $label }}
-  <div class="code-head"><span class="code-lang">{{ . }}</span></div>
+  {{- if or $title $label }}
+  <div class="code-head">
+    {{- with $title }}<span class="code-title">{{ . }}</span>{{ end }}
+    {{- with $label }}<span class="code-lang">{{ . }}</span>{{ end -}}
+  </div>
   {{- end }}
   {{ (transform.HighlightCodeBlock .).Wrapped }}
 </div>

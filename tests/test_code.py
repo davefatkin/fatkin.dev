@@ -30,6 +30,13 @@ class CodeBlocks(unittest.TestCase):
         self.assertIsNone(b[0].find("span", class_="code-lang"))
         self.assertEqual(b[0].find("pre").text(), "plain block with no language")
 
+    def test_title_and_label_attributes(self):
+        got = []
+        for b in blocks(page(self.s, "/older-2/")):
+            title, lang = b.find("span", class_="code-title"), b.find("span", class_="code-lang")
+            got.append((title.text() if title else None, lang.text() if lang else None))
+        self.assertEqual(got, [("compose.yml", "YAML"), (None, "Before"), ("notes.txt", None), ("main.go", "Go 1.25")])
+
     def test_copy_button_not_in_html(self):
         # The copy button needs JavaScript, so the script adds it; the HTML never ships a dead button.
         for url in ("/self-hosting-my-way-out-of-discord/", "/no-tags/"):

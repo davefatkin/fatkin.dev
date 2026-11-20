@@ -61,12 +61,14 @@
       head.className = "code-head";
       block.insertBefore(head, block.firstChild);
     }
+    var title = head.querySelector(".code-title");
     var lang = head.querySelector(".code-lang");
     var button = document.createElement("button");
     button.type = "button";
     button.className = "code-copy";
     button.textContent = "Copy";
-    button.setAttribute("aria-label", lang ? "Copy " + lang.textContent + " code" : "Copy code");
+    var name = title ? title.textContent : lang ? lang.textContent + " code" : "code";
+    button.setAttribute("aria-label", "Copy " + name);
     var status = document.createElement("span");
     status.className = "visually-hidden";
     status.setAttribute("role", "status");
