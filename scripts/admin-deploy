@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Stage the admin and copy it to the home server's blog-admin folder.
+# Usage: scripts/admin-deploy <ssh-host>
+set -euo pipefail
+cd "$(dirname "$0")/.."
+host="${1:?usage: scripts/admin-deploy <ssh-host>}"
+scripts/admin-stage
+rsync -a --delete --chmod=D755,F644 tmp/admin/ "$host:docker/blog-admin/"
+echo "deployed to $host:docker/blog-admin/"

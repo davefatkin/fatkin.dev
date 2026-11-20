@@ -250,8 +250,6 @@
     {
       "name": "pages",
       "label": "Pages",
-      "create": false,
-      "delete": false,
       "files": [
         {
           "name": "about",
