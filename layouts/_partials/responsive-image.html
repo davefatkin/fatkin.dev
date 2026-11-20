@@ -3,7 +3,8 @@
   process become WebP copies at several widths (never upscaled), with width
   and height set so the page does not jump while loading. Anything else is
   linked as written.
-  Usage: partial "responsive-image.html" (dict "page" $page "src" "cover.jpg" "alt" "..." "class" "feature" "title" "" "lazy" true)
+  With "crop" set to an anchor (Smart, Top, ...), copies are cut to 3:2 instead.
+  Usage: partial "responsive-image.html" (dict "page" $page "src" "cover.jpg" "alt" "..." "class" "feature" "title" "" "lazy" true "crop" "Smart")
 */ -}}
 {{- $res := .page.Resources.Get .src -}}
 {{- $attrs := "" -}}
@@ -12,15 +13,23 @@
 {{- if .lazy }}{{ $attrs = printf "%s loading=\"lazy\" decoding=\"async\"" $attrs }}{{ end -}}
 {{- if partial "processable.html" $res -}}
   {{- $img := $res.Filter images.AutoOrient -}}
+  {{- $crop := .crop -}}
+  {{- /* Widest copy the original allows: its width, or for a 3:2 crop the widest 3:2 box inside it. */ -}}
+  {{- $maxW := $img.Width -}}
+  {{- if $crop }}{{ $maxW = math.Min $img.Width (div (mul $img.Height 3) 2) | int }}{{ end -}}
   {{- $widths := slice -}}
   {{- range slice 480 720 960 1440 -}}
-    {{- if le . $img.Width }}{{ $widths = $widths | append . }}{{ end -}}
+    {{- if le . $maxW }}{{ $widths = $widths | append . }}{{ end -}}
   {{- end -}}
-  {{- if not $widths }}{{ $widths = slice $img.Width }}{{ end -}}
+  {{- if not $widths }}{{ $widths = slice $maxW }}{{ end -}}
   {{- $set := slice -}}
   {{- $largest := "" -}}
   {{- range $widths -}}
-    {{- $largest = $img.Resize (printf "%dx webp q80" .) -}}
+    {{- if $crop -}}
+      {{- $largest = $img.Fill (printf "%dx%d webp q80 %s" . (div (mul . 2) 3) $crop) -}}
+    {{- else -}}
+      {{- $largest = $img.Resize (printf "%dx webp q80" .) -}}
+    {{- end -}}
     {{- $set = $set | append (printf "%s %dw" $largest.RelPermalink .) -}}
   {{- end -}}
 <img src="{{ $largest.RelPermalink }}" srcset="{{ delimit $set ", " }}" sizes="(min-width: 48rem) 42rem, 100vw" width="{{ $largest.Width }}" height="{{ $largest.Height }}" alt="{{ .alt }}"{{ safeHTMLAttr $attrs }}>

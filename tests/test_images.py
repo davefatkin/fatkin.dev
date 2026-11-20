@@ -2,7 +2,7 @@ import re
 import struct
 import unittest
 
-from support import build, page
+from support import build, build_fails, page
 
 POST = "/writing/ein-made-me-do-it/"
 
@@ -30,17 +30,25 @@ class Images(unittest.TestCase):
     def published(self, url):
         return (self.s / url.lstrip("/")).is_file()
 
-    def test_feature_image_has_resized_webp_copies(self):
+    def test_feature_image_is_cropped_to_3_by_2(self):
         img = self.d.find("img", class_="feature")
-        widths = [w for _, w in srcset(img)]
-        self.assertEqual(widths, [480, 720, 960, 1440])
+        self.assertEqual([w for _, w in srcset(img)], [480, 720, 960, 1440])
         for url, _ in srcset(img):
             self.assertTrue(url.startswith(POST) and url.endswith(".webp"), url)
             self.assertTrue(self.published(url), url)
-        self.assertEqual((img.attrs["width"], img.attrs["height"]), ("1440", "720"))
+        self.assertEqual((img.attrs["width"], img.attrs["height"]), ("1440", "960"))
         self.assertTrue(img.attrs["src"].endswith(".webp"))
         self.assertIn("sizes", img.attrs)
         self.assertNotIn("loading", img.attrs)
+
+    def test_anchor_override_changes_the_crop(self):
+        # second/ sets image_anchor: top; the default smart crop would produce different files.
+        top = [u.rsplit("/", 1)[1] for u, _ in srcset(self.d.find("img", class_="feature"))]
+        smart = [u.rsplit("/", 1)[1] for u, _ in srcset(page(self.s, "/writing/no-anchor/").find("img", class_="feature"))]
+        self.assertTrue(set(top).isdisjoint(smart))
+
+    def test_unknown_anchor_fails(self):
+        self.assertIn("image_anchor", build_fails("bad-anchor"))
 
     def test_small_image_is_not_upscaled(self):
         img = self.d.find("img", alt="A diagram")

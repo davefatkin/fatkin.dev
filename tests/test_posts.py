@@ -54,7 +54,7 @@ class Posts(unittest.TestCase):
         d = page(self.s, "/writing/")
         self.assertEqual(d.find("h1").text(), "Writing")
         items = d.find("ol").find_all("li")
-        self.assertEqual(len(items), 6)
+        self.assertEqual(len(items), 7)
         self.assertEqual(items[0].find("a").text(), "Leaving Discord")
         self.assertEqual(items[-1].find("a").text(), "Older three")
         self.assertEqual(items[0].find("time").text(), "June 2026")

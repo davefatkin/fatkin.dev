@@ -29,22 +29,24 @@
   color: inherit;
 }
 
-/* Teal behind the feature image, so a white logo on a transparent
+/* Feature images fill the text column at 3:2 (Hugo crops the files to
+   match). Teal sits behind them so a white logo on a transparent
    background stays visible on white pages. */
 .feature {
   display: block;
-  width: auto;
-  max-width: min(65ch, 100%);
-  max-height: min(60vh, 28rem);
+  width: min(65ch, 100%);
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
   margin: 0 0 1.5rem;
   border-radius: 4px;
   background: var(--teal);
 }
 
-/* SVGs carry no width or height, so give them a fixed box up front. */
+/* SVGs cannot be cropped and carry no size: a fixed teal band instead. */
 .feature[src$=".svg"] {
-  width: min(65ch, 100%);
   height: 16rem;
+  aspect-ratio: auto;
   padding: 2rem;
   object-fit: contain;
 }

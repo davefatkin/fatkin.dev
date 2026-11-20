@@ -1,0 +1,14 @@
+{{- /*
+  Where to crop a page's feature image. Default "smart" lets Hugo pick the
+  most interesting area; image_anchor overrides it with top, bottom, left,
+  right, center or a corner like "top left".
+*/ -}}
+{{- $names := dict
+  "smart" "Smart" "center" "Center" "top" "Top" "bottom" "Bottom" "left" "Left" "right" "Right"
+  "topleft" "TopLeft" "topright" "TopRight" "bottomleft" "BottomLeft" "bottomright" "BottomRight" -}}
+{{- $key := replaceRE `[\s_-]` "" (lower (.Params.image_anchor | default "smart")) -}}
+{{- $anchor := index $names $key -}}
+{{- if not $anchor -}}
+  {{- errorf "%s: image_anchor %q is not one of smart, center, top, bottom, left, right, top left, top right, bottom left, bottom right" .File.Path .Params.image_anchor -}}
+{{- end -}}
+{{- return $anchor -}}

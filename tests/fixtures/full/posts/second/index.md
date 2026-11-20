@@ -6,6 +6,7 @@ tags: [Personal]
 summary: A post with a custom slug.
 image: cover.png
 image_alt: A teal cover
+image_anchor: top
 ---
 Body of the second post.
 

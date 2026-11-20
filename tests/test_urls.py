@@ -40,7 +40,7 @@ class Urls(unittest.TestCase):
     def test_rss_lists_posts_only(self):
         links = re.findall(r"<item>.*?<link>([^<]+)</link>", (self.site / "index.xml").read_text(), re.S)
         self.assertEqual(sorted(links), sorted("https://fatkin.dev/writing/" + s + "/" for s in [
-            "self-hosting-my-way-out-of-discord", "ein-made-me-do-it", "no-tags", "older-1", "older-2", "older-3"]))
+            "self-hosting-my-way-out-of-discord", "ein-made-me-do-it", "no-tags", "older-1", "older-2", "older-3", "no-anchor"]))
 
     def test_no_section_or_term_feeds(self):
         self.assertFalse(self.exists("/writing/index.xml"))

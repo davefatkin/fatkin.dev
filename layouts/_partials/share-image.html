@@ -3,7 +3,7 @@
 {{- with .Params.image -}}
   {{- $res := $.Resources.Get . -}}
   {{- if partial "processable.html" $res -}}
-    {{- $img = (($res.Filter images.AutoOrient).Fill "1200x630 jpg q85 Center").Permalink -}}
+    {{- $img = (($res.Filter images.AutoOrient).Fill (printf "1200x630 jpg q85 %s" (partial "feature-anchor.html" $))).Permalink -}}
   {{- else if and (not $res) (findRE `(?i)\.(jpe?g|png|webp)$` .) -}}
     {{- $img = partial "image-url.html" (dict "page" $ "src" . "absolute" true) -}}
   {{- end -}}
