@@ -1,6 +1,6 @@
 {{ define "main" }}
 <div class="wrap listing">
-  <h1>{{ .Title }}</h1>
+  <h1>{{ partial "title.html" . }}</h1>
   {{- with .Content }}
   <div class="intro prose">{{ . }}</div>
   {{- end }}

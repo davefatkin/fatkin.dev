@@ -6,9 +6,9 @@
 <article class="wrap reading">
   <p class="meta">
     <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_long" }}</time>
-    {{- with $tags }}{{ with index . 0 }} · <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}{{ end }}
+    {{- with $tags }}{{ with index . 0 }} · <a href="{{ .RelPermalink }}">{{ partial "title.html" . }}</a>{{ end }}{{ end }}
   </p>
-  <h1>{{ .Title }}</h1>
+  <h1>{{ partial "title.html" . }}</h1>
   {{- with .Params.image }}
   {{ partial "responsive-image.html" (dict "page" $ "src" . "alt" $.Params.image_alt "class" "feature") }}
   {{- end }}
@@ -18,7 +18,7 @@
     <h2 id="tags-heading">Tags</h2>
     <ul role="list">
       {{- range . }}
-      <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+      <li><a href="{{ .RelPermalink }}">{{ partial "title.html" . }}</a></li>
       {{- end }}
     </ul>
   </section>

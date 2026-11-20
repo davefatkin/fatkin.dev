@@ -4,7 +4,7 @@
 {{- end -}}
 <article class="wrap reading project">
   <p class="track">Side A, track {{ partial "track-number.html" . }}</p>
-  <h1>{{ .Title }}</h1>
+  <h1>{{ partial "title.html" . }}</h1>
   {{- with .Summary }}
   <p class="lede">{{ . | plainify | htmlUnescape }}</p>
   {{- end }}

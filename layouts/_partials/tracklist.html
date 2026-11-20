@@ -10,7 +10,7 @@
   {{- $n := add $i 1 }}
   {{- if eq $opts.numbers "weight" }}{{ $n = partial "track-number.html" $p }}{{ end }}
   <li value="{{ $n }}">
-    <a href="{{ $p.RelPermalink }}">{{ $p.Title }}</a>
+    <a href="{{ $p.RelPermalink }}">{{ partial "title.html" $p }}</a>
     {{- if eq $opts.sub "month" }}
     <span class="track-sub"><time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "January 2006" }}</time></span>
     {{- else }}

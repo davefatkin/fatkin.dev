@@ -1,8 +1,8 @@
-{{- $title := printf "%s · %s" .Title site.Title -}}
+{{- $title := printf "%s · %s" (partial "title.html" .) site.Title -}}
 {{- if .IsHome -}}
   {{- $title = site.Title -}}
 {{- else if eq .Kind "term" -}}
-  {{- $title = printf "Posts tagged %s · %s" .Title site.Title -}}
+  {{- $title = printf "Posts tagged %s · %s" (partial "title.html" .) site.Title -}}
 {{- else if eq .Kind "404" -}}
   {{- $title = printf "Page not found · %s" site.Title -}}
 {{- end -}}

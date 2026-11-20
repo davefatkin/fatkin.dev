@@ -1,4 +1,4 @@
-{{- $title := cond .IsHome site.Title .Title -}}
+{{- $title := cond .IsHome site.Title (partial "title.html" .) -}}
 {{- $desc := partial "description.html" . -}}
 {{- $isPost := and .IsPage (eq .Section "posts") -}}
 <meta property="og:site_name" content="{{ site.Title }}">
