@@ -252,6 +252,16 @@
   clear: both;
 }
 
+.prose .portrait-right {
+  float: right;
+  margin: 0.35rem 0 0.75rem 1.5rem;
+}
+
+/* A paragraph with its own portrait starts below the previous one's. */
+.prose p:has(> .portrait) {
+  clear: both;
+}
+
 @media (max-width: 39.99rem) {
   .prose .portrait {
     float: none;

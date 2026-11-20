@@ -110,6 +110,19 @@ class Portrait(unittest.TestCase):
         self.assertEqual((first.tag, first.attrs.get("class")), ("img", "portrait"))
         self.assertFalse((build("portrait") / "about/me.jpg").exists())  # original not published
 
+    def test_portrait_shortcode_floats_right_in_its_paragraph(self):
+        d = page(build("portrait"), "/about/")
+        paras = d.find("div", class_="prose").find_all("p")
+        second = paras[1]
+        img = second.find("img")
+        self.assertEqual(img.attrs["class"], "portrait portrait-right")
+        self.assertEqual(img.attrs["alt"], "A dog")
+        self.assertEqual(img.attrs["width"], img.attrs["height"])
+        self.assertIn("Second paragraph.", second.text())
+
+    def test_portrait_shortcode_needs_alt(self):
+        self.assertIn("pet.jpg", build_fails("bad-portrait-shortcode-alt"))
+
     def test_portrait_needs_alt(self):
         self.assertIn("portrait_alt", build_fails("bad-portrait-alt"))
 

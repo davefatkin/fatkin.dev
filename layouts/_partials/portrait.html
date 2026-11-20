@@ -1,9 +1,11 @@
 {{- /*
   Round portrait at the start of a page (About). Square WebP copies at 1x, 2x
   and 3x of its largest displayed size; the original is never published.
-  Usage: partial "portrait.html" (dict "page" $page "src" "me.jpg" "alt" "...")
+  Usage: partial "portrait.html" (dict "page" $page "src" "me.jpg" "alt" "..." "side" "left"|"right" "field" "portrait_alt")
+  "field" names the front matter field in the missing-alt error; omit it for the shortcode.
 */ -}}
-{{- partial "check-image.html" (dict "page" .page "src" .src "alt" .alt "field" "portrait_alt") -}}
+{{- partial "check-image.html" (dict "page" .page "src" .src "alt" .alt "field" .field) -}}
+{{- $class := cond (eq .side "right") "portrait portrait-right" "portrait" -}}
 {{- $res := .page.Resources.Get .src -}}
 {{- if not (partial "processable.html" $res) -}}
   {{- errorf "%s: portrait %q is not a JPEG, PNG or WebP in the page's folder" .page.File.Path .src -}}
@@ -17,5 +19,5 @@
     {{- $set = $set | append (printf "%s %dw" $largest.RelPermalink .) -}}
   {{- end -}}
 {{- end -}}
-<img class="portrait" src="{{ $largest.RelPermalink }}" srcset="{{ delimit $set ", " }}" sizes="9rem" width="{{ $largest.Width }}" height="{{ $largest.Height }}" alt="{{ .alt }}">
+<img class="{{ $class }}" src="{{ $largest.RelPermalink }}" srcset="{{ delimit $set ", " }}" sizes="9rem" width="{{ $largest.Width }}" height="{{ $largest.Height }}" alt="{{ .alt }}">
 {{- /* trim */ -}}

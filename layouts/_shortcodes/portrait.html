@@ -1,0 +1,6 @@
+{{- /*
+  Round photo floated beside the paragraph it starts, e.g. on About:
+  {{< portrait src="ein.jpg" alt="Ein (dog)" side="right" >}}
+  followed on the next line by the paragraph's text.
+*/ -}}
+{{- partial "portrait.html" (dict "page" .Page "src" (.Get "src") "alt" (.Get "alt" | default "") "side" (.Get "side" | default "left")) -}}
