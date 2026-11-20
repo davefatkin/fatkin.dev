@@ -1,0 +1,351 @@
+{
+  "backend": {
+    "name": "forgejo",
+    "repo": "dave/blog",
+    "branch": "main",
+    "api_root": "https://git.example.com/api/v1",
+    "commit_messages": {
+      "create": "Create {{collection}} \"{{slug}}\"",
+      "update": "Update {{collection}} \"{{slug}}\"",
+      "delete": "Delete {{collection}} \"{{slug}}\"",
+      "uploadMedia": "Upload \"{{path}}\"",
+      "deleteMedia": "Delete \"{{path}}\""
+    }
+  },
+  "site_url": "https://fatkin.dev",
+  "media_folder": "static/images",
+  "public_folder": "/images",
+  "media_libraries": {
+    "all": {
+      "transformations": {
+        "raster_image": {
+          "format": "webp",
+          "quality": 85,
+          "width": 2400,
+          "height": 2400
+        }
+      }
+    }
+  },
+  "slug": {
+    "encoding": "ascii",
+    "clean_accents": true,
+    "lowercase": true
+  },
+  "collections": [
+    {
+      "name": "posts",
+      "label": "Posts",
+      "label_singular": "post",
+      "folder": "content/posts",
+      "path": "{{slug}}/index",
+      "media_folder": "",
+      "public_folder": "",
+      "format": "yaml-frontmatter",
+      "create": true,
+      "slug": "{{title}}",
+      "summary": "{{title}}",
+      "sortable_fields": [
+        "date",
+        "title"
+      ],
+      "fields": [
+        {
+          "name": "title",
+          "label": "Title",
+          "widget": "string"
+        },
+        {
+          "name": "date",
+          "label": "Date",
+          "widget": "datetime",
+          "input_timezone": "America/New_York"
+        },
+        {
+          "name": "tags",
+          "label": "Tags",
+          "widget": "list",
+          "required": false,
+          "hint": "Existing: Projects, Personal"
+        },
+        {
+          "name": "summary",
+          "label": "Summary",
+          "widget": "text",
+          "required": false,
+          "hint": "One or two sentences for lists and link previews. Leave empty to use the opening words."
+        },
+        {
+          "name": "image",
+          "label": "Cover image",
+          "widget": "image",
+          "required": false
+        },
+        {
+          "name": "image_alt",
+          "label": "Cover alt text",
+          "widget": "string",
+          "required": false,
+          "hint": "Required when there is a cover image. Describe what the image shows."
+        },
+        {
+          "name": "image_anchor",
+          "label": "Cover crop",
+          "widget": "select",
+          "options": [
+            "smart",
+            "center",
+            "top",
+            "bottom",
+            "left",
+            "right",
+            "top left",
+            "top right",
+            "bottom left",
+            "bottom right"
+          ],
+          "required": false,
+          "hint": "Which part of the cover to keep when it is cropped to 3:2. Empty means smart."
+        },
+        {
+          "name": "draft",
+          "label": "Draft",
+          "widget": "boolean",
+          "default": true,
+          "required": false,
+          "hint": "Drafts are saved to the repo but not published."
+        },
+        {
+          "name": "body",
+          "label": "Body",
+          "widget": "richtext",
+          "modes": [
+            "rich_text",
+            "raw"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "projects",
+      "label": "Projects",
+      "label_singular": "project",
+      "folder": "content/projects",
+      "path": "{{slug}}/index",
+      "media_folder": "",
+      "public_folder": "",
+      "format": "yaml-frontmatter",
+      "create": true,
+      "slug": "{{title}}",
+      "summary": "{{title}}",
+      "sortable_fields": [
+        "weight",
+        "title"
+      ],
+      "fields": [
+        {
+          "name": "title",
+          "label": "Title",
+          "widget": "string"
+        },
+        {
+          "name": "summary",
+          "label": "Summary",
+          "widget": "text"
+        },
+        {
+          "name": "role",
+          "label": "Role",
+          "widget": "string"
+        },
+        {
+          "name": "when",
+          "label": "When",
+          "widget": "string",
+          "hint": "For example: 2026 to now"
+        },
+        {
+          "name": "stack",
+          "label": "Stack",
+          "widget": "list",
+          "required": false
+        },
+        {
+          "name": "links",
+          "label": "Links",
+          "widget": "list",
+          "required": false,
+          "hint": "The first link becomes the filled button.",
+          "fields": [
+            {
+              "name": "label",
+              "label": "Label",
+              "widget": "string"
+            },
+            {
+              "name": "url",
+              "label": "URL",
+              "widget": "string"
+            },
+            {
+              "name": "kind",
+              "label": "Icon",
+              "widget": "select",
+              "options": [
+                "github",
+                "demo",
+                "link"
+              ],
+              "default": "link"
+            }
+          ]
+        },
+        {
+          "name": "weight",
+          "label": "Order",
+          "widget": "number",
+          "value_type": "int",
+          "default": 100,
+          "hint": "Lower comes first."
+        },
+        {
+          "name": "featured",
+          "label": "Featured on home",
+          "widget": "boolean",
+          "default": false,
+          "required": false
+        },
+        {
+          "name": "image",
+          "label": "Cover image",
+          "widget": "image",
+          "required": false
+        },
+        {
+          "name": "image_alt",
+          "label": "Cover alt text",
+          "widget": "string",
+          "required": false,
+          "hint": "Required when there is a cover image. Describe what the image shows."
+        },
+        {
+          "name": "draft",
+          "label": "Draft",
+          "widget": "boolean",
+          "default": true,
+          "required": false,
+          "hint": "Drafts are saved to the repo but not published."
+        },
+        {
+          "name": "body",
+          "label": "Body",
+          "widget": "richtext",
+          "modes": [
+            "rich_text",
+            "raw"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pages",
+      "label": "Pages",
+      "create": false,
+      "delete": false,
+      "files": [
+        {
+          "name": "about",
+          "label": "About",
+          "file": "content/about/index.md",
+          "media_folder": "",
+          "public_folder": "",
+          "fields": [
+            {
+              "name": "title",
+              "label": "Title",
+              "widget": "string"
+            },
+            {
+              "name": "body",
+              "label": "Body",
+              "widget": "richtext",
+              "modes": [
+                "rich_text",
+                "raw"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "home",
+          "label": "Home intro",
+          "file": "content/_index.md",
+          "media_folder": "",
+          "public_folder": "",
+          "fields": [
+            {
+              "name": "title",
+              "label": "Title",
+              "widget": "string"
+            },
+            {
+              "name": "body",
+              "label": "Body",
+              "widget": "richtext",
+              "modes": [
+                "rich_text",
+                "raw"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "writing",
+          "label": "Writing intro",
+          "file": "content/posts/_index.md",
+          "media_folder": "",
+          "public_folder": "",
+          "fields": [
+            {
+              "name": "title",
+              "label": "Title",
+              "widget": "string"
+            },
+            {
+              "name": "body",
+              "label": "Body",
+              "widget": "richtext",
+              "modes": [
+                "rich_text",
+                "raw"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "projects",
+          "label": "Projects intro",
+          "file": "content/projects/_index.md",
+          "media_folder": "",
+          "public_folder": "",
+          "fields": [
+            {
+              "name": "title",
+              "label": "Title",
+              "widget": "string"
+            },
+            {
+              "name": "body",
+              "label": "Body",
+              "widget": "richtext",
+              "modes": [
+                "rich_text",
+                "raw"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+"""The Sveltia admin config stays in step with the site's front matter."""
+import json
+import re
+import unittest
+from pathlib import Path
+
+from htmlq import parse
+from support import REPO, build
+
+ADMIN = REPO / "admin"
+POST_KEYS = {"title", "date", "tags", "summary", "image", "image_alt", "image_anchor", "draft", "body"}
+PROJECT_KEYS = {"title", "summary", "role", "when", "stack", "links", "weight", "featured", "image", "image_alt", "draft", "body"}
+PRESERVED = {"aliases", "lastmod"}
+PAGES = {"content/about/index.md", "content/_index.md", "content/posts/_index.md", "content/projects/_index.md"}
+
+
+def config() -> dict:
+    return json.loads((ADMIN / "config.json").read_text())
+
+
+def collection(name: str) -> dict:
+    return next(c for c in config()["collections"] if c["name"] == name)
+
+
+def fields(name: str) -> dict:
+    return {f["name"]: f for f in collection(name)["fields"]}
+
+
+def front_matter(path: Path) -> str:
+    return path.read_text().split("---\n")[1]
+
+
+def fm_keys(path: Path) -> set:
+    return set(re.findall(r"^([A-Za-z_]+):", front_matter(path), re.M))
+
+
+def norm(s: str) -> str:
+    return re.sub(r"[\s_-]", "", s.lower())
+
+
+class AdminConfig(unittest.TestCase):
+    def test_index_loads_local_script_and_json_config(self):
+        d = parse((ADMIN / "index.html").read_text())
+        scripts = d.find_all("script")
+        self.assertEqual([s.attrs.get("src") for s in scripts], ["sveltia-cms.js"])
+        self.assertNotIn("type", scripts[0].attrs)
+        link = d.find("link", rel="cms-config-url")
+        self.assertEqual((link.attrs["type"], link.attrs["href"]), ("application/json", "config.json"))
+
+    def test_backend_is_forgejo(self):
+        b = config()["backend"]
+        self.assertEqual({k: b.get(k) for k in ("name", "repo", "branch", "api_root")},
+                         {"name": "forgejo", "repo": "dave/blog", "branch": "main",
+                          "api_root": "https://git.example.com/api/v1"})
+        self.assertFalse(b.get("signoff_commits", False))
+
+    def test_post_fields_match_archetype(self):
+        self.assertEqual(set(fields("posts")), POST_KEYS)
+        self.assertEqual(fm_keys(REPO / "archetypes/posts.md") | {"body"}, POST_KEYS)
+
+    def test_project_fields_match_archetype(self):
+        self.assertEqual(set(fields("projects")), PROJECT_KEYS)
+        self.assertEqual(fm_keys(REPO / "archetypes/projects.md") | {"body"}, PROJECT_KEYS)
+
+    def test_real_content_keys_are_known(self):
+        posts = sorted(REPO.glob("content/posts/*/index.md"))
+        projects = sorted(REPO.glob("content/projects/*/index.md"))
+        self.assertTrue(posts and projects)
+        for p in posts:
+            self.assertLessEqual(fm_keys(p), POST_KEYS | PRESERVED, p)
+        for p in projects:
+            self.assertLessEqual(fm_keys(p), PROJECT_KEYS | PRESERVED, p)
+
+    def test_collections_are_bundles(self):
+        for name, folder in (("posts", "content/posts"), ("projects", "content/projects")):
+            c = collection(name)
+            self.assertEqual(
+                {k: c.get(k) for k in ("folder", "path", "media_folder", "public_folder", "format", "create")},
+                {"folder": folder, "path": "{{slug}}/index", "media_folder": "", "public_folder": "",
+                 "format": "yaml-frontmatter", "create": True}, name)
+
+    def test_new_entries_are_drafts(self):
+        for name in ("posts", "projects"):
+            d = fields(name)["draft"]
+            self.assertEqual((d["widget"], d.get("default")), ("boolean", True), name)
+
+    def test_anchor_options_match_template(self):
+        tpl = (REPO / "layouts/_partials/feature-anchor.html").read_text()
+        names = re.search(r"\$names := dict(.*?)-\}\}", tpl, re.S).group(1)
+        keys = set(re.findall(r'"([a-z]+)" "[A-Za-z]+"', names))
+        self.assertEqual(len(keys), 10)
+        self.assertEqual({norm(o) for o in fields("posts")["image_anchor"]["options"]}, keys)
+
+    def test_dates_keep_offset(self):
+        d = fields("posts")["date"]
+        self.assertEqual((d["widget"], d.get("input_timezone")), ("datetime", "America/New_York"))
+        self.assertNotIn("output_utc", d)
+        self.assertNotIn("format", d)
+
+    def test_uploads_are_webp_and_capped(self):
+        self.assertEqual(config()["media_libraries"]["all"]["transformations"],
+                         {"raster_image": {"format": "webp", "quality": 85, "width": 2400, "height": 2400}})
+
+    def test_commit_messages_are_plain(self):
+        msgs = config()["backend"]["commit_messages"]
+        self.assertLessEqual({"create", "update", "delete", "uploadMedia", "deleteMedia"}, set(msgs))
+        for key, m in msgs.items():
+            self.assertNotRegex(m, re.compile(r"sveltia|cms|co-authored|signed-off", re.I), key)
+
+    def test_pages_are_the_four_files(self):
+        files = collection("pages")["files"]
+        self.assertEqual({f["file"] for f in files}, PAGES)
+        for f in files:
+            self.assertEqual((f.get("media_folder"), f.get("public_folder")), ("", ""), f["file"])
+
+    def test_slugs_are_ascii(self):
+        self.assertEqual(config()["slug"], {"encoding": "ascii", "clean_accents": True, "lowercase": True})
+
+    def test_no_secrets_or_internal_hosts(self):
+        allowed = {"git.example.com", "blog-admin.example.com", "fatkin.dev"}
+        for f in sorted(p for p in ADMIN.rglob("*") if p.is_file()):
+            text = f.read_text()
+            self.assertNotRegex(text, r"\b(10|192\.168|172\.(1[6-9]|2\d|3[01]))\.\d+\.\d+", f)
+            self.assertNotRegex(text, re.compile(r"secret|password", re.I), f)
+            hosts = set(re.findall(r"[a-z0-9.-]*fatkin\.(?:com|dev|me)", text))
+            self.assertLessEqual(hosts, allowed, f)
+
+    def test_site_does_not_publish_admin(self):
+        self.assertFalse((build("full") / "admin").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
