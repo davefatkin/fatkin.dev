@@ -112,6 +112,18 @@ class AdminConfig(unittest.TestCase):
         self.assertEqual(config()["media_libraries"]["all"]["transformations"],
                          {"raster_image": {"format": "webp", "quality": 85, "width": 2400, "height": 2400}})
 
+    def test_upload_names_are_slugified(self):
+        self.assertIs(config()["media_libraries"]["all"].get("slugify_filename"), True)
+
+    def test_bodies_open_in_markdown_mode(self):
+        # Rich text rewrites some Markdown on save (bare code fences get a
+        # language, for one), so bodies open as plain Markdown.
+        bodies = [f for c in config()["collections"] for f in c.get("fields", []) if f["name"] == "body"]
+        bodies += [f for c in config()["collections"] for x in c.get("files", []) for f in x["fields"] if f["name"] == "body"]
+        self.assertEqual(len(bodies), 6)
+        for f in bodies:
+            self.assertEqual(f.get("modes"), ["raw", "rich_text"])
+
     def test_commit_messages_are_plain(self):
         msgs = config()["backend"]["commit_messages"]
         self.assertLessEqual({"create", "update", "delete", "uploadMedia", "deleteMedia"}, set(msgs))

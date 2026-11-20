@@ -25,7 +25,8 @@
           "width": 2400,
           "height": 2400
         }
-      }
+      },
+      "slugify_filename": true
     }
   },
   "slug": {
@@ -124,8 +125,8 @@
           "label": "Body",
           "widget": "richtext",
           "modes": [
-            "rich_text",
-            "raw"
+            "raw",
+            "rich_text"
           ]
         }
       ]
@@ -245,8 +246,8 @@
           "label": "Body",
           "widget": "richtext",
           "modes": [
-            "rich_text",
-            "raw"
+            "raw",
+            "rich_text"
           ]
         }
       ]
@@ -272,8 +273,8 @@
               "label": "Body",
               "widget": "richtext",
               "modes": [
-                "rich_text",
-                "raw"
+                "raw",
+                "rich_text"
               ],
               "required": false
             }
@@ -296,8 +297,8 @@
               "label": "Body",
               "widget": "richtext",
               "modes": [
-                "rich_text",
-                "raw"
+                "raw",
+                "rich_text"
               ],
               "required": false
             }
@@ -320,8 +321,8 @@
               "label": "Body",
               "widget": "richtext",
               "modes": [
-                "rich_text",
-                "raw"
+                "raw",
+                "rich_text"
               ],
               "required": false
             }
@@ -344,8 +345,8 @@
               "label": "Body",
               "widget": "richtext",
               "modes": [
-                "rich_text",
-                "raw"
+                "raw",
+                "rich_text"
               ],
               "required": false
             }
