@@ -1,5 +1,6 @@
-// The site's only script: the light/dark toggle and copy buttons on code
-// blocks. Both are enhancements; without JavaScript neither button appears.
+// The site's only script: the light/dark toggle, closing the narrow-screen
+// menu, and copy buttons on code blocks. All are enhancements; without
+// JavaScript the buttons do not appear and the menu still opens and closes.
 
 // Light/dark toggle. The inline script in <head> applies a stored choice
 // before first paint; this wires up the button.
@@ -44,6 +45,26 @@
   });
 
   render();
+})();
+
+// Narrow-screen menu. It is a <details>, so it opens and closes without
+// scripts; this also closes it on a tap or click outside, or on Escape.
+(function () {
+  var menu = document.querySelector(".nav-menu");
+  if (!menu) return;
+
+  // pointerdown, not click: iOS Safari fires no click for a tap on plain
+  // page content.
+  document.addEventListener("pointerdown", function (e) {
+    if (menu.open && !menu.contains(e.target)) menu.open = false;
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || !menu.open) return;
+    var inside = menu.contains(document.activeElement);
+    menu.open = false;
+    if (inside) menu.querySelector("summary").focus();
+  });
 })();
 
 // Copy buttons on code blocks.
