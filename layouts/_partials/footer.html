@@ -7,9 +7,9 @@
     {{- end }}
     <ul class="elsewhere" aria-label="Elsewhere" role="list">
       {{- with site.Params.social }}
-      <li><a href="{{ .bluesky }}" aria-label="Bluesky (opens in a new tab)" rel="me noopener" target="_blank">{{ partial "icon.html" (dict "name" "bluesky") }}</a></li>
-      <li><a href="{{ .github }}" aria-label="GitHub (opens in a new tab)" rel="me noopener" target="_blank">{{ partial "icon.html" (dict "name" "github") }}</a></li>
       <li><a href="{{ .linkedin }}" aria-label="LinkedIn (opens in a new tab)" rel="me noopener" target="_blank">{{ partial "icon.html" (dict "name" "linkedin") }}</a></li>
+      <li><a href="{{ .github }}" aria-label="GitHub (opens in a new tab)" rel="me noopener" target="_blank">{{ partial "icon.html" (dict "name" "github") }}</a></li>
+      <li><a href="{{ .bluesky }}" aria-label="Bluesky (opens in a new tab)" rel="me noopener" target="_blank">{{ partial "icon.html" (dict "name" "bluesky") }}</a></li>
       {{- end }}
     </ul>
   </div>

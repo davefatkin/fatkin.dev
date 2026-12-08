@@ -127,6 +127,8 @@ class Frame(unittest.TestCase):
         self.assertEqual(got, {"Bluesky (opens in a new tab)": "https://bsky.app/profile/fatkin.dev",
                                "GitHub (opens in a new tab)": "https://github.com/davefatkin",
                                "LinkedIn (opens in a new tab)": "https://www.linkedin.com/in/davefatkin/"})
+        self.assertEqual([a.attrs["aria-label"].split(" (")[0] for a in f.find("ul").find_all("a")],
+                         ["LinkedIn", "GitHub", "Bluesky"])
         for a in f.find_all("a"):
             self.assertIn("me", a.attrs.get("rel").split())
         self.assertEqual(f.find("ul").attrs.get("aria-label"), "Elsewhere")
