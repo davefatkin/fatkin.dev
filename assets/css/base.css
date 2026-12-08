@@ -20,6 +20,13 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+/* Newsreader is shipped at 400, 500 and 600. Plain "bold" (700) would make the
+   browser thicken the 500 face itself, which smears the letters. */
+strong,
+b {
+  font-weight: 600;
+}
+
 h1,
 h2,
 h3,

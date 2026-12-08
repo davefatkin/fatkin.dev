@@ -41,6 +41,14 @@
 }
 
 @font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/newsreader-600.woff2") format("woff2");
+}
+
+@font-face {
   font-family: "Instrument Sans";
   font-style: normal;
   font-weight: 400;

@@ -11,7 +11,7 @@ SPEC = {
 CODE_COLORS = ["#FF9CC2", "#9FD9C9", "#F2D49B", "#A9D4F5", "#D4C2FF"]
 FONT_FILES = [f"{n}.woff2" for n in (
     "bricolage-grotesque-600", "bricolage-grotesque-800", "newsreader-400", "newsreader-400-italic",
-    "newsreader-500", "instrument-sans-400", "instrument-sans-500", "instrument-sans-600", "jetbrains-mono-400")]
+    "newsreader-500", "newsreader-600", "instrument-sans-400", "instrument-sans-500", "instrument-sans-600", "jetbrains-mono-400")]
 
 
 def _rgb(h: str) -> list[int]:
@@ -91,11 +91,20 @@ class Style(unittest.TestCase):
 
     def test_font_faces_swap_and_local(self):
         css = (REPO / "assets/css/fonts.css").read_text()
-        self.assertEqual(css.count("@font-face"), 9)
-        self.assertEqual(css.count("font-display: swap"), 9)
+        self.assertEqual(css.count("@font-face"), 10)
+        self.assertEqual(css.count("font-display: swap"), 10)
         self.assertNotIn("http", css)
         for name in FONT_FILES:
             self.assertIn(f"/fonts/{name}", css)
+
+    def test_bold_body_text_uses_a_real_weight(self):
+        # Newsreader ships 400/500/600 only; bold must ask for 600 or the browser fakes it.
+        css = (REPO / "assets/css/base.css").read_text()
+        rule = re.search(r"strong,\s*b\s*\{([^}]*)\}", css)
+        self.assertIsNotNone(rule)
+        self.assertIn("font-weight: 600", rule.group(1))
+        fonts = (REPO / "assets/css/fonts.css").read_text()
+        self.assertRegex(fonts, r'font-family: "Newsreader";\s*font-style: normal;\s*font-weight: 600;')
 
     def test_one_stylesheet_per_page(self):
         for url, doc in html_pages(build("full")):
