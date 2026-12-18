@@ -28,6 +28,9 @@
     {{- end }}
   </ul>
   {{- end }}
+  {{- with .Params.image }}
+  {{ partial "responsive-image.html" (dict "page" $ "src" . "alt" $.Params.image_alt "class" "feature" "crop" (partial "feature-anchor.html" $)) }}
+  {{- end }}
   <div class="prose project-body">{{ .Content }}</div>
 </article>
 {{ end }}

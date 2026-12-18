@@ -42,6 +42,22 @@ class Projects(unittest.TestCase):
         self.assertIsNone(d.find("dl", class_="facts"))
         self.assertEqual(d.find("p", class_="lede").text(), "Services and hosts at home.")
 
+    def test_cover_image(self):
+        d = page(self.s, "/projects/einvault/")
+        img = d.find("article").find("img", class_="feature")
+        self.assertEqual(img.attrs["alt"], "The EinVault login page")
+        # 1000x600 source: the widest 3:2 crop is 900, which joins the steps below it.
+        widths = [int(part.split()[1][:-1]) for part in img.attrs["srcset"].split(",")]
+        self.assertEqual(widths, [480, 720, 900])
+        self.assertEqual((img.attrs["width"], img.attrs["height"]), ("900", "600"))
+        main = d.find("main")
+        order = [n for n in main.iter() if n.tag == "img" or (n.tag == "ul" and "buttons" in n.attrs.get("class", ""))
+                 or (n.tag == "div" and "project-body" in n.attrs.get("class", ""))]
+        self.assertEqual([n.tag for n in order], ["ul", "img", "div"])
+
+    def test_no_cover_without_image(self):
+        self.assertIsNone(page(self.s, "/projects/homelab/").find("img", class_="feature"))
+
     def test_body_rendered(self):
         d = page(self.s, "/projects/einvault/")
         self.assertEqual(d.find("main").find("h2").text(), "The problem")

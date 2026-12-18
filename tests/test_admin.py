@@ -9,7 +9,7 @@ from support import REPO, build
 
 ADMIN = REPO / "admin"
 POST_KEYS = {"title", "date", "tags", "summary", "image", "image_alt", "image_anchor", "draft", "body"}
-PROJECT_KEYS = {"title", "summary", "role", "when", "stack", "links", "weight", "featured", "image", "image_alt", "draft", "body"}
+PROJECT_KEYS = {"title", "summary", "role", "when", "stack", "links", "weight", "featured", "image", "image_alt", "image_anchor", "draft", "body"}
 PRESERVED = {"aliases", "lastmod"}
 HAS_CONTENT = (REPO / "content/posts").is_dir()
 PAGES = {"content/about/index.md", "content/_index.md", "content/posts/_index.md", "content/projects/_index.md"}
@@ -115,13 +115,15 @@ class AdminConfig(unittest.TestCase):
         names = re.search(r"\$names := dict(.*?)-\}\}", tpl, re.S).group(1)
         keys = set(re.findall(r'"([a-z]+)" "[A-Za-z]+"', names))
         self.assertEqual(len(keys), 10)
-        self.assertEqual({norm(o) for o in fields("posts")["image_anchor"]["options"]}, keys)
+        for name in ("posts", "projects"):
+            self.assertEqual({norm(o) for o in fields(name)["image_anchor"]["options"]}, keys, name)
 
     def test_cover_crop_picker_is_registered_and_used(self):
         js = (ADMIN / "cover-crop.js").read_text()
         self.assertRegex(js, r'registerFieldType\(\{\s*name: "cover-crop"')
-        a = fields("posts")["image_anchor"]
-        self.assertEqual((a["widget"], a.get("required")), ("cover-crop", False))
+        for name in ("posts", "projects"):
+            a = fields(name)["image_anchor"]
+            self.assertEqual((a["widget"], a.get("required")), ("cover-crop", False), name)
 
     def test_dates_keep_offset(self):
         d = fields("posts")["date"]

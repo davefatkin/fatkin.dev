@@ -21,7 +21,8 @@
   {{- range slice 480 720 960 1440 -}}
     {{- if le . $maxW }}{{ $widths = $widths | append . }}{{ end -}}
   {{- end -}}
-  {{- if not $widths }}{{ $widths = slice $maxW }}{{ end -}}
+  {{- /* A source between steps also gets a copy at its full width, so it is not capped at the step below. */ -}}
+  {{- if and (lt $maxW 1440) (not (in $widths $maxW)) }}{{ $widths = $widths | append $maxW }}{{ end -}}
   {{- $set := slice -}}
   {{- $largest := "" -}}
   {{- range $widths -}}

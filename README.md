@@ -50,7 +50,7 @@ Post front matter:
 | `image_anchor` | Optional crop focus for the 3:2 cover: `smart` (default), `center`, `top`, `bottom`, `left`, `right` or a corner like `top left` |
 | `draft` | `true` keeps it unpublished. Published posts say `draft: false` explicitly, because the admin fills a missing field with its default |
 
-Projects (`content/projects/<name>/index.md`) add `role`, `when`, `stack`, `links` (label, url and `kind`: `github`, `demo` or `link`), `weight` (order) and `featured` (shown on the home page). See `archetypes/` for both.
+Projects (`content/projects/<name>/index.md`) use the same `image`, `image_alt` and `image_anchor` cover fields, and add `role`, `when`, `stack`, `links` (label, url and `kind`: `github`, `demo` or `link`), `weight` (order) and `featured` (shown on the home page). See `archetypes/` for both.
 
 ### Images
 
@@ -81,7 +81,7 @@ Inline code that would wrap moves to the next line whole.
 
 - `admin/config.json` defines the collections and fields. A test checks it against the archetypes, the real content and the templates, so a new front matter field needs adding in both places.
 - `admin/sveltia.json` pins the Sveltia version and its npm checksum. To upgrade, change the version and `integrity` (from `https://registry.npmjs.org/@sveltia/cms/<version>`, field `dist.integrity`), run the tests, then `scripts/admin-deploy <ssh-host>`.
-- `admin/cover-crop.js` replaces the cover crop select on posts with a picker that shows the cover cut to 3:2 at each anchor, the way Hugo crops it. Smart shows the whole image, since Hugo picks that crop when the site builds. The anchor names still come from `config.json`.
+- `admin/cover-crop.js` replaces the cover crop select on posts and projects with a picker that shows the cover cut to 3:2 at each anchor, the way Hugo crops it. Smart shows the whole image, since Hugo picks that crop when the site builds. The anchor names still come from `config.json`.
 - Uploads are converted to WebP in the browser, capped at 2400 px, with metadata removed. Only uploads are allowed, not image URLs.
 
 ## Publishing

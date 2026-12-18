@@ -13,6 +13,9 @@ links:
     kind: demo
 weight: 10
 featured: true
+image: screenshot.png
+image_alt: The EinVault login page
+image_anchor: top
 ---
 ## The problem
 

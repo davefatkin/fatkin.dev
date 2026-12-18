@@ -12,9 +12,12 @@ stack: []
 links: []
 weight: 100
 featured: false
-# Optional, only used as the image when the page is shared.
+# Optional cover, shown above the body and on link previews.
 image: ""
 image_alt: ""
+# Crop focus for the 3:2 cover: smart (default), center, top, bottom, left,
+# right or a corner like "top left".
+image_anchor: ""
 draft: true
 ---
 
